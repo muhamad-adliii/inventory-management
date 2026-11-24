@@ -130,6 +130,13 @@
                     </div>
                 </div>
             </div>
+            @if (($supplier ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $supplier->total() > 0)
+                <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+                    @if (($supplier ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                        <div class="mt-6">{{ $supplier->onEachSide(1)->links('pagination.tombol') }}</div>
+                    @endif
+                </div>
+            @endif
         </div>
         @include('partials.supplier.tambah')
         @include('partials.supplier.edit')

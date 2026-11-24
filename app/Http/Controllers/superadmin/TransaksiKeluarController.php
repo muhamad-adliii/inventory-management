@@ -18,7 +18,8 @@ class TransaksiKeluarController extends Controller
     {
         $transaksiKeluar = TransaksiKeluar::with(['customer', 'akun', 'detailTransaksiKeluar.produk'])
             ->orderBy('id_transaksi_keluar', 'asc')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         $customer = Customer::orderBy('nama_customer')->get();
         $produk = Produk::orderBy('nama_produk')->get();

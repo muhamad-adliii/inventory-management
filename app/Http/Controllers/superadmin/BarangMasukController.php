@@ -36,7 +36,9 @@ class BarangMasukController extends Controller
         }
 
         // 4. Eksekusi
-        $barangMasuk = $query->orderBy('id_transaksi_masuk', 'asc')->get();
+        $barangMasuk = $query->orderBy('id_transaksi_masuk', 'asc')
+        ->paginate(10)
+        ->withQueryString();
         
         $supplier = Supplier::orderBy('nama_supplier')->get();
         $produk = Produk::orderBy('nama_produk')->get();

@@ -13,7 +13,10 @@ class KategoriController extends Controller
 {
     public function index()
     {
-        $kategori = Kategori::withCount('produk')->orderBy('id_kategori', 'asc')->get();
+        $kategori = Kategori::withCount('produk')
+        ->orderBy('id_kategori', 'asc')
+        ->paginate(10)
+        ->withQueryString();
         return view('dashboard.superadmin.kategori', compact('kategori'));
     }
 
