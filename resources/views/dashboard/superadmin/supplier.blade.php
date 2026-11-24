@@ -1,6 +1,11 @@
 @extends('layouts.app-superadmin')
 
 @section('content')
+    <style>
+        .sidebar_supplier{
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     <div class="wrapper-supplier p-6">
         <div class="text-header flex flex-col md:flex-row justify-between md:items-center gap-5">
             <div class="flex flex-col gap-3">

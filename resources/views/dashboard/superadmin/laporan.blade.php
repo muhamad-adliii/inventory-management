@@ -5,7 +5,11 @@
         $rp = fn($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
         $angka = fn($v) => number_format((float) $v, 0, ',', '.');
     @endphp
-
+    <style>
+        .sidebar_laporan{
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     <div class="p-6">
         <div class="flex justify-between items-start md:items-center mb-5 flex-col md:flex-row gap-4">
             <div class="flex flex-col gap-3">

@@ -3,6 +3,11 @@
 @section('title', 'Manajemen Kategori')
 
 @section('content')
+    <style>
+        .sidebar_kategori{
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     <div class="wrapper-kategori p-6">
         <!-- header text -->
         <div class="flex flex-col md:flex-row justify-between md:items-center gap-5">

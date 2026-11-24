@@ -1,6 +1,11 @@
 @extends('layouts.app-superadmin')
 
 @section('content')
+<style>
+    .sidebar_dashboard{
+        background-color: oklch(92.8% 0.006 264.531);
+    }
+</style>
 <div class="p-4 md:p-6 bg-[#ffffff] rounded-xl">
     <div class="text-header text-xl md:text-2xl uppercase font-medium">
         <h3>Super Admin dashboard</h3>
