@@ -1,6 +1,11 @@
 @extends('layouts.app-superadmin')
 
 @section('content')
+    <style>
+        .sidebar_akun{
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     <div class="wrapper-barang p-6">
         <h3 class="text-header text-xl md:text-2xl uppercase font-medium">management akun</h3>
         @if (session('success'))

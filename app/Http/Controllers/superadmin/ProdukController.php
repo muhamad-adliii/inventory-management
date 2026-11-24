@@ -90,7 +90,6 @@ class ProdukController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $validated, $produk) {
-            // Simpan nama lama buat log (kalau-kalau namanya diubah)
             $namaLama = $produk->nama_produk;
             
             if ($request->hasFile('gambar')) {
@@ -104,7 +103,6 @@ class ProdukController extends Controller
             // Update data
             $produk->update($validated);
 
-            // TAMBAHKAN AUDIT LOGGER DI SINI
             $pesan = ($namaLama !== $produk->nama_produk) 
                 ? "Mengubah produk dari '{$namaLama}' menjadi '{$produk->nama_produk}'"
                 : "Memperbarui data produk {$produk->nama_produk}";
