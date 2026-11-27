@@ -1,5 +1,5 @@
 <?php
-namespace App\Http\Controllers\superadmin;
+namespace App\Http\Controllers\Superadmin;
 
 use App\Helpers\IdGenerator;
 use App\Http\Controllers\Controller;

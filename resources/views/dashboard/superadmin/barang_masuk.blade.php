@@ -2,7 +2,7 @@
 
 @section('content')
     <style>
-        .sidebar_barang_masuk{
+        .sidebar_barang_masuk {
             background-color: oklch(92.8% 0.006 264.531);
         }
     </style>
@@ -104,7 +104,7 @@
                                         {{ $item->detailTransaksiMasuk->first()?->produk?->satuan ?? 'pcs' }}
                                     </td>
                                     <td class="px-4 py-4">
-                                        Rp. {{ number_format($item->detailTransaksiMasuk->sum('sub_total'), 0, ',', '.') }}
+                                        Rp. {{ number_format($item->total_harga, 0, ',', '.') }}
                                     </td>
                                     <td class="px-4 py-4">{{ $item->supplier->nama_supplier ?? '-' }}</td>
                                     <td class="px-4 py-4">

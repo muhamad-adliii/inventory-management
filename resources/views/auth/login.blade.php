@@ -23,11 +23,11 @@
             @endif
 
             <label for="username" class="text-base font-semibold">username</label>
-            <input type="text" name="username" id="username" value="{{ old('username') }}" placeholder="admin" required
+            <input type="text" name="username" id="username" value="{{ old('username') }}" placeholder="Input Username" required
                 autofocus class="p-2 border-2 border-gray-400 mb-4 rounded-lg normal-case">
 
             <label for="password" class="text-base font-semibold">password</label>
-            <input type="password" name="password" id="password" placeholder="Password" required
+            <input type="password" name="password" id="password" placeholder="Input Password" required
                 class="p-2 border-2 border-gray-400 mb-4 rounded-lg normal-case">
 
             <button type="submit"

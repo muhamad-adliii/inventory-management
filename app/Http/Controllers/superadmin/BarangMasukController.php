@@ -8,7 +8,7 @@ use App\Models\Supplier;
 use App\Models\Produk;
 use App\Models\TransaksiMasuk;
 use App\Models\DetailTransaksiMasuk;
-use App\Services\AuditLogger; // <-- Tambahan Import
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -16,17 +16,14 @@ class BarangMasukController extends Controller
 {
     public function index(Request $request)
     {
-        // 1. Mulai Query
         $query = TransaksiMasuk::with(['supplier', 'akun', 'detailTransaksiMasuk.produk']);
 
-        // 2. Filter Supplier (Berdasarkan nama atau ID)
         if ($request->filled('supplier')) {
-            $query->whereHas('supplier', function($q) use ($request) {
+            $query->whereHas('supplier', function ($q) use ($request) {
                 $q->where('nama_supplier', 'like', '%' . $request->supplier . '%');
             });
         }
 
-        // 3. Filter Tanggal Awal & Akhir
         if ($request->filled('tanggal_awal') && $request->filled('tanggal_akhir')) {
             $query->whereBetween('tanggal', [$request->tanggal_awal . ' 00:00:00', $request->tanggal_akhir . ' 23:59:59']);
         } elseif ($request->filled('tanggal_awal')) {
@@ -35,11 +32,10 @@ class BarangMasukController extends Controller
             $query->whereDate('tanggal', '<=', $request->tanggal_akhir);
         }
 
-        // 4. Eksekusi
         $barangMasuk = $query->orderBy('id_transaksi_masuk', 'asc')
-        ->paginate(10)
-        ->withQueryString();
-        
+            ->paginate(10)
+            ->withQueryString();
+
         $supplier = Supplier::orderBy('nama_supplier')->get();
         $produk = Produk::orderBy('nama_produk')->get();
 
@@ -63,16 +59,13 @@ class BarangMasukController extends Controller
 
         try {
             DB::transaction(function () use ($validated) {
-                
                 $idTransaksi = IdGenerator::buat('transaksi_masuk', 'id_transaksi_masuk', 'BM');
-                
-                // 1. Hitung total keseluruhan
+
                 $totalKeseluruhan = 0;
                 foreach ($validated['items'] as $item) {
                     $totalKeseluruhan += $item['qty'] * $item['harga'];
                 }
 
-                // 2. Simpan Header Transaksi
                 TransaksiMasuk::create([
                     'id_transaksi_masuk' => $idTransaksi,
                     'tanggal' => now(),
@@ -82,7 +75,6 @@ class BarangMasukController extends Controller
                     'id_akun' => auth()->user()->id_akun,
                 ]);
 
-                // 3. Simpan Detail Transaksi & Update Stok
                 foreach ($validated['items'] as $item) {
                     DetailTransaksiMasuk::create([
                         'id_detail_masuk' => IdGenerator::buat('detail_transaksi_masuk', 'id_detail_masuk', 'DTM'),
@@ -90,12 +82,19 @@ class BarangMasukController extends Controller
                         'id_produk' => $item['id_produk'],
                         'jumlah_barang' => $item['qty'],
                         'harga_satuan' => $item['harga'],
-                        'total_harga' => $item['qty'] * $item['harga'],
+                        'sub_total' => $item['qty'] * $item['harga'], // FIX: sebelumnya 'total_harga'
                     ]);
 
-                    // Tambah stok produk
                     Produk::where('id_produk', $item['id_produk'])->increment('stok', $item['qty']);
                 }
+
+                AuditLogger::catat(
+                    'transaksi_masuk',
+                    'transaksi_masuk',
+                    $idTransaksi,
+                    $idTransaksi,
+                    "Mencatat transaksi masuk {$idTransaksi} (" . count($validated['items']) . " item, total Rp " . number_format($totalKeseluruhan, 0, ',', '.') . ")"
+                );
             });
 
             return redirect()->back()->with('success', 'Transaksi barang masuk berhasil disimpan & stok diperbarui');
@@ -116,7 +115,6 @@ class BarangMasukController extends Controller
         DB::transaction(function () use ($transaksi, $validated) {
             $transaksi->update($validated);
 
-            // TAMBAHKAN AUDIT LOGGER UNTUK EDIT
             AuditLogger::catat(
                 'edit_transaksi_masuk',
                 'transaksi_masuk',
@@ -134,31 +132,35 @@ class BarangMasukController extends Controller
         try {
             DB::transaction(function () use ($id) {
                 $transaksi = TransaksiMasuk::with('detailTransaksiMasuk')->findOrFail($id);
-                
+
                 $ringkasanBarang = [];
 
                 foreach ($transaksi->detailTransaksiMasuk as $detail) {
-                    Produk::where('id_produk', $detail->id_produk)->decrement('stok', $detail->jumlah_barang);
-                    
-                    // Ambil nama produk buat log
-                    $namaProduk = Produk::where('id_produk', $detail->id_produk)->value('nama_produk');
-                    $ringkasanBarang[] = "{$namaProduk} ({$detail->jumlah_barang})";
+                    $produk = Produk::where('id_produk', $detail->id_produk)->lockForUpdate()->first();
+
+                    // stok kolom unsigned: cegah minus
+                    if ($produk->stok < $detail->jumlah_barang) {
+                        throw new \Exception("Stok {$produk->nama_produk} tidak cukup untuk dikoreksi (stok {$produk->stok}, perlu dikurangi {$detail->jumlah_barang}).");
+                    }
+
+                    $produk->decrement('stok', $detail->jumlah_barang);
+                    $ringkasanBarang[] = "{$produk->nama_produk} ({$detail->jumlah_barang})";
                 }
 
                 $transaksi->delete();
 
-                // TAMBAHKAN AUDIT LOGGER UNTUK HAPUS
-                $detailLog = implode(', ', $ringkasanBarang);
                 AuditLogger::catat(
                     'hapus_transaksi_masuk',
                     'transaksi_masuk',
                     $id,
                     $id,
-                    "Menghapus transaksi masuk {$namaProduk}"
+                    "Menghapus transaksi masuk {$id}: " . implode(', ', $ringkasanBarang) // FIX: sebelumnya hanya produk terakhir
                 );
             });
 
             return redirect()->back()->with('success', 'Transaksi berhasil dihapus & stok telah dikoreksi');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->back()->with('error', 'Transaksi tidak dapat dihapus karena sudah dipakai oleh data retur');
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Gagal menghapus transaksi: ' . $e->getMessage());
         }
