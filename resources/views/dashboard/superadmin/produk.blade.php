@@ -40,7 +40,7 @@
                             <h2 class="text-base font-semibold text-gray-800">Tabel Produk</h2>
                         </div>
                         <div class="relative">
-                            <input type="text" placeholder="Search"
+                            <!-- <input type="text" placeholder="Search"
                                 class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
                             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -48,6 +48,26 @@
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                                 </svg>
+                            </div> -->
+                            <div class="flex flex-col md:flex-row gap-3 items-center">
+                                <!-- Dropdown Kategori Baru -->
+                                <select id="filterKategori" class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-48">
+                                    <option value="">Semua Kategori</option>
+                                    <!-- Mengambil data kategori dari view/controller -->
+                                    @foreach ($kategori as $kat)
+                                        <option value="{{ strtolower($kat->nama_kategori) }}">{{ $kat->nama_kategori }}</option>
+                                    @endforeach
+                                </select>
+
+                                <!-- Input Search yang udah ada ID -->
+                                <div class="relative w-full md:w-64">
+                                    <input type="text" id="searchProduk" placeholder="Search" class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full">
+                                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                        </svg>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -56,8 +76,9 @@
                         <!-- Container Grid: 1 kolom di HP, 2 di Tablet, 3 di Desktop -->
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4">
                             @foreach ($produk as $item)
-                                <div
-                                    class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative hover:shadow-lg transition-shadow duration-300">
+                                <div class="card-produk bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative hover:shadow-lg transition-shadow duration-300" 
+                                     data-nama="{{ strtolower($item->nama_produk) }}" 
+                                     data-kategori="{{ strtolower($item->kategori->nama_kategori ?? '') }}">
 
                                     <!-- Bagian Gambar & Badge Kategori -->
                                     <div class="relative h-48 bg-gray-100 flex items-center justify-center">
@@ -189,6 +210,35 @@
                                     });
                                 }
                             });
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const inputSearch = document.getElementById('searchProduk');
+                                const filterKategori = document.getElementById('filterKategori');
+                                const cards = document.querySelectorAll('.card-produk');
+
+                                function filterProduk() {
+                                    const keyword = inputSearch.value.toLowerCase();
+                                    const kategori = filterKategori.value.toLowerCase();
+
+                                    cards.forEach(card => {
+                                        const nama = card.getAttribute('data-nama');
+                                        const kat = card.getAttribute('data-kategori');
+
+                                        // Cek apakah cocok dengan search DAN kategori
+                                        const cocokNama = nama.includes(keyword);
+                                        const cocokKategori = kategori === "" || kat === kategori;
+
+                                        if (cocokNama && cocokKategori) {
+                                            card.style.display = 'block'; // Tampilkan
+                                        } else {
+                                            card.style.display = 'none'; // Sembunyikan
+                                        }
+                                    });
+                                }
+
+                                // Jalankan filter setiap kali ngetik atau ganti kategori
+                                inputSearch.addEventListener('input', filterProduk);
+                                filterKategori.addEventListener('change', filterProduk);
+                            });
                         </script>
                     </div>
                 </div>
@@ -201,98 +251,3 @@
     </div>
 @endsection
 
-
-<!-- <table class="min-w-350 md:min-w-[150%] divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        No</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Id Produk</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Nama Produk</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Harga</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Stok</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Satuan</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Deskripsi</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Gambar</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Lokasi Rak</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Nama Kategori</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Nama Supplier</th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach ($produk as $item)
-                                    <tr class="hover:bg-gray-50 transition-colors">
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $loop->iteration }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $item->id_produk }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $item->nama_produk }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Rp
-                                            {{ number_format($item->harga, 0, ',', '.') }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $item->stok }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $item->satuan }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-900">{{ Str::limit($item->deskripsi, 40) }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                            @if ($item->path_gambar)
-                                                <img src="{{ asset('storage/' . $item->path_gambar) }}"
-                                                    class="w-10 h-10 object-cover rounded">
-                                            @else
-                                                -
-                                            @endif
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $item->lokasi_rak }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                            {{ $item->kategori->nama_kategori ?? '-' }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                            {{ $item->supplier->nama_supplier ?? '-' }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
-                                            <div class="flex items-center gap-2 ">
-                                                <button data-modal-target="editBarangModal{{ $item->id_produk }}" class="cursor-pointer">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
-                                                    </svg>
-                                                </button>
-                                                <button data-modal-target="hapusBarangModal{{ $item->id_produk }}" class="cursor-pointer">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table> -->

@@ -42,8 +42,7 @@
                         </div>
                         <div class="flex">
                             <div class="relative">
-                                <input type="text" placeholder="Search..."
-                                    class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64 ">
+                                <input type="text" placeholder="Search..." id="searchSupplier" class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64 ">
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">
@@ -87,7 +86,7 @@
                             <tbody class="bg-white divide-y divide-gray-200">
                                 <!-- data 1 -->
                                 @foreach ($supplier as $item)
-                                    <tr class="hover:bg-gray-50 transition-colors">
+                                    <tr class="baris-supplier hover:bg-gray-50 transition-colors" data-nama="{{ strtolower($item->nama_supplier) }}" data-alamat="{{ strtolower($item->alamat ?? '') }}" data-id="{{ strtolower($item->id_supplier) }}">
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $loop->iteration }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $item->id_supplier }}
@@ -147,4 +146,28 @@
         @include('partials.supplier.edit')
         @include('partials.supplier.hapus')
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputSearch = document.getElementById('searchSupplier');
+            const rows = document.querySelectorAll('.baris-supplier');
+
+            inputSearch.addEventListener('input', function () {
+                const keyword = this.value.toLowerCase().trim();
+
+                rows.forEach(row => {
+                    // Ambil data dari atribut HTML
+                    const nama = row.getAttribute('data-nama');
+                    const alamat = row.getAttribute('data-alamat');
+                    const id = row.getAttribute('data-id');
+
+                    // Cek apakah keyword cocok dengan nama, alamat, atau ID
+                    if (nama.includes(keyword) || alamat.includes(keyword) || id.includes(keyword)) {
+                        row.style.display = ''; // Tampilkan
+                    } else {
+                        row.style.display = 'none'; // Sembunyikan
+                    }
+                });
+            });
+        });
+    </script>
 @endsection

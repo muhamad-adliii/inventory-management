@@ -40,8 +40,7 @@
                         </div>
                         <div class="flex">
                             <div class="relative">
-                                <input type="text" placeholder="Search..."
-                                    class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64 ">
+                                <input type="text" id="searchCustomer" placeholder="Search..." class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">
@@ -85,7 +84,11 @@
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @foreach ($customer as $cust)
-                                    <tr class="hover:bg-gray-50 transition-colors">
+                                    <tr class="baris-customer hover:bg-gray-50 transition-colors" 
+                                        data-nama="{{ strtolower($cust->nama_customer) }}" 
+                                        data-alamat="{{ strtolower($cust->alamat ?? '') }}"
+                                        data-telp="{{ strtolower($cust->no_telp ?? '') }}"
+                                        data-id="{{ strtolower($cust->id_customer) }}">
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                             <span class="font-semibold">{{ $loop->iteration }}</span>
                                         </td>
@@ -140,4 +143,27 @@
         @include('partials.customer.edit')
         @include('partials.customer.hapus')
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputSearch = document.getElementById('searchCustomer');
+            const rows = document.querySelectorAll('.baris-customer');
+
+            inputSearch.addEventListener('input', function () {
+                const keyword = this.value.toLowerCase().trim();
+
+                rows.forEach(row => {
+                    const nama = row.getAttribute('data-nama');
+                    const alamat = row.getAttribute('data-alamat');
+                    const telp = row.getAttribute('data-telp');
+                    const id = row.getAttribute('data-id');
+
+                    if (nama.includes(keyword) || alamat.includes(keyword) || telp.includes(keyword) || id.includes(keyword)) {
+                        row.style.display = ''; // Tampilkan
+                    } else {
+                        row.style.display = 'none'; // Sembunyikan
+                    }
+                });
+            });
+        });
+    </script>
 @endsection
