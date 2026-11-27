@@ -274,6 +274,7 @@
 
         @include('partials.barang_masuk.edit')
         @include('partials.barang_masuk.hapus')
+        @include('partials.logout.logout')
     </div>
 
     <script src="{{ asset('js/transaksiMasuk.js') }}"></script>

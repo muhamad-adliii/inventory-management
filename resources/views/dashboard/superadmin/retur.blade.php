@@ -2,7 +2,7 @@
 
 @section('content')
     <style>
-        .sidebar_retur{
+        .sidebar_retur {
             background-color: oklch(92.8% 0.006 264.531);
         }
     </style>
@@ -112,7 +112,7 @@
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                    {{ match ($r->status_retur) {
+                                                                                                                                                                                                                                            {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -172,7 +172,7 @@
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                    {{ match ($r->status_retur) {
+                                                                                                                                                                                                                                            {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -235,7 +235,7 @@
                             <dd>: {{ $r->alasan }}</dd>
                             <dt>Status</dt>
                             <dd class="uppercase text-xs font-bold
-                                                                        {{ match ($r->status_retur) {
+                                                                                        {{ match ($r->status_retur) {
                 'approved' => 'text-green-600',
                 'rejected' => 'text-red-600',
                 default => 'text-yellow-600',
@@ -284,6 +284,7 @@
         @endforeach
 
         @include('partials.retur.aksi')
+        @include('partials.logout.logout')
     </div>
 
     <script src="{{ asset('js/retur.js') }}"></script>

@@ -1,16 +1,17 @@
 <!-- sidebar -->
-<div class="uppercase flex gap-3 mt-6 pl-4">
+<div class="uppercase flex gap-3 mt-6 pl-5">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
         class="size-6">
         <path stroke-linecap="round" stroke-linejoin="round"
             d="M8.25 21v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21m0 0h4.5V3.545M12.75 21h7.5V10.75M2.25 21h1.5m18 0h-18M2.25 9l4.5-1.636M18.75 3l-1.5.545m0 6.205 3 1m1.5.5-1.5-.5M6.75 7.364V3h-3v18m3-13.636 10.5-3.819" />
     </svg>
-    <span class="text-l font-bold">inventory management</span>
+    <input type="image" src="" alt="">
+    <span class="text-l font-bold">Stockly</span>
 </div>
 <!-- list sidebar -->
 <div class="flex flex-col capitalize">
     <nav class="p-4">
-        <ul class="space-y-2 mt-12">
+        <ul class="space-y-2 mt-8">
             <li>
                 <a href="{{ url('/') }}"
                     class="sidebar_dashboard flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
@@ -102,10 +103,13 @@
                 </a>
             </li>
             <li>
-                <a class="sidebar_retur flex gap-3 duration-200 font-medium px-2 py-2 rounded-lg transition hover:bg-gray-200" href="{{ url('retur') }}">
-                    <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg> 
+                <a class="sidebar_retur flex gap-3 duration-200 font-medium px-2 py-2 rounded-lg transition hover:bg-gray-200"
+                    href="{{ url('retur') }}">
+                    <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
                     <span class="text-base">retur barang</span>
                 </a>
             </li>
@@ -121,7 +125,7 @@
                     <span class="text-base">laporan</span>
                 </a>
             </li>
-            <li >
+            <li>
                 <a href="{{ url('aktivitas') }}"
                     class="sidebar_log flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -135,7 +139,7 @@
             <li>
                 <form id="formLogout" action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="button" id="btnLogoutSidebar"
+                    <button type="button" id="btnLogoutSidebar" data-modal-target="logoutModal"
                         class="sidebar_logout cursor-pointer w-full flex items-center gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition text-red-500 duration-200">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="size-6">
@@ -149,36 +153,8 @@
         </ul>
     </nav>
     <!-- MODAL KONFIRMASI LOGOUT -->
-    <div id="logoutModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity duration-300">
-        <div class="bg-white rounded-2xl shadow-xl w-11/12 max-w-md p-6 transform transition-transform duration-300 scale-95 opacity-0" id="logoutModalContent">
-            
-            <!-- Icon Peringatan -->
-            <div class="flex items-center justify-center w-16 h-16 mx-auto bg-red-100 rounded-full mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-8 text-red-600">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-                </svg>
-            </div>
-
-            <!-- Text -->
-            <div class="text-center">
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Yakin Ingin Keluar?</h3>
-                <!-- <p class="text-gray-500 text-sm mb-6">Apakah kamu yakin ingin keluar dari sistem? Kamu harus login kembali untuk mengakses halaman ini.</p> -->
-            </div>
-
-            <!-- Tombol Aksi -->
-            <div class="flex justify-center gap-3" style="margin-top: 20px">
-                <button type="button" id="btnBatalLogout"
-                    class="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition duration-200">
-                    Batal
-                </button>
-                <button type="button" id="btnYaLogout"
-                    class="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition duration-200 shadow-lg shadow-red-500/30">
-                    Ya
-                </button>
-            </div>
-        </div>
-    </div>
-    <script>
+   
+    <!-- <script>
         document.addEventListener("DOMContentLoaded", function () {
             const btnLogoutSidebar = document.getElementById('btnLogoutSidebar');
             const logoutModal = document.getElementById('logoutModal');
@@ -191,7 +167,7 @@
             btnLogoutSidebar.addEventListener('click', function () {
                 logoutModal.classList.remove('hidden');
                 logoutModal.classList.add('flex');
-                
+
                 // Animasi Masuk (Scale up & Fade in)
                 setTimeout(() => {
                     logoutModalContent.classList.remove('scale-95', 'opacity-0');
@@ -204,7 +180,7 @@
                 // Animasi Keluar
                 logoutModalContent.classList.remove('scale-100', 'opacity-100');
                 logoutModalContent.classList.add('scale-95', 'opacity-0');
-                
+
                 setTimeout(() => {
                     logoutModal.classList.add('hidden');
                     logoutModal.classList.remove('flex');
@@ -223,5 +199,6 @@
                 }
             });
         });
-    </script>
+    </script> -->
+    
 </div>

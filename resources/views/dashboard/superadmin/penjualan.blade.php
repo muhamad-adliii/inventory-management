@@ -248,4 +248,5 @@
 
     <!-- SCRIPT -->
     <script src="{{ asset('js/penjualan.js') }}"></script>
+    @include('partials.logout.logout')
 @endsection

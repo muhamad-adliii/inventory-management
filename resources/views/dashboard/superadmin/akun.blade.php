@@ -7,7 +7,7 @@
         }
     </style>
     <div class="wrapper-barang p-6">
-        <h3 class="text-header text-xl md:text-2xl uppercase font-medium">management akun</h3>
+        <h3 class="text-header text-xl md:text-2xl uppercase font-medium">manajemen akun</h3>
         @if (session('success'))
             <div class="mt-4 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
                 {{ session('success') }}
@@ -224,6 +224,7 @@
     </div>
 
     @include('partials.akun.tambah')
+    @include('partials.logout.logout')
 
     @foreach ($users as $item)
         @include('partials.akun.edit', ['item' => $item])

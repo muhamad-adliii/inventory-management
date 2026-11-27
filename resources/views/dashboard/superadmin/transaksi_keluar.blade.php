@@ -2,7 +2,7 @@
 
 @section('content')
     <style>
-        .sidebar_barang_keluar{
+        .sidebar_barang_keluar {
             background-color: oklch(92.8% 0.006 264.531);
         }
     </style>
@@ -38,10 +38,10 @@
                         </select>
                     </div>
                     <!-- <div class="flex flex-col gap-2">
-                                                                                            <label class="text-sm text-gray-600">No. Invoice (Opsional)</label>
-                                                                                            <input type="text" name="no_invoice" placeholder="Contoh: INV/2023/10/001" maxlength="50"
-                                                                                                class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
-                                                                                        </div> -->
+                                                                                                <label class="text-sm text-gray-600">No. Invoice (Opsional)</label>
+                                                                                                <input type="text" name="no_invoice" placeholder="Contoh: INV/2023/10/001" maxlength="50"
+                                                                                                    class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
+                                                                                            </div> -->
                 </div>
 
                 <!-- INPUT PRODUK -->
@@ -102,7 +102,8 @@
                 <div id="hiddenInputsKeluar"></div>
 
                 <div class="flex justify-end mt-6">
-                    <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md">
+                    <button type="submit"
+                        class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md cursor-pointer">
                         Simpan Transaksi
                     </button>
                 </div>
@@ -224,6 +225,7 @@
                 </div>
             @endif
         @endforeach
+        @include('partials.logout.logout')
     </div>
 
     <script src="{{ asset('js/transaksiKeluar.js') }}"></script>

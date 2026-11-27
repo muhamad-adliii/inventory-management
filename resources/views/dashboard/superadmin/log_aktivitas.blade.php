@@ -2,7 +2,7 @@
 
 @section('content')
     <style>
-        .sidebar_log{
+        .sidebar_log {
             background-color: oklch(92.8% 0.006 264.531);
         }
     </style>
@@ -127,7 +127,7 @@
                                 </td>
                                 <td class="px-4 py-4 max-w-xs">
                                     <span title="{{ $log->detail }}">{{ \Illuminate\Support\Str::limit($log->detail, 60) ?: '-'
-                                                        }}</span>
+                                                                }}</span>
                                 </td>
                             </tr>
                         @empty
@@ -147,5 +147,6 @@
                 </div>
             @endif
         </div>
+        @include('partials.logout.logout')
     </div>
 @endsection
