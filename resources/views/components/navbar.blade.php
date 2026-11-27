@@ -9,17 +9,17 @@
             </svg>
         </div>
         <!-- search -->
-        <div class="pl-5 hidden md:flex">
+        <!-- <div class="pl-5 hidden md:flex">
             <input type="text" name="search" placeholder="Search...."
                 class="pl-5 py-1 relative rounded-2xl outline-none border w-64">
-        </div>
-        <div class="search-icon absolute translate-x-66 hidden md:flex">
+        </div> -->
+        <!-- <div class="search-icon absolute translate-x-66 hidden md:flex">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width={1.5}
                 stroke="currentColor" class="size-6">
                 <path strokeLinecap="round" strokeLinejoin="round"
                     d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
-        </div>
+        </div> -->
     </div>
     <div class="component gap-5 flex">
         <!-- notif -->

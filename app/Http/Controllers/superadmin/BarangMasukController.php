@@ -88,7 +88,7 @@ class BarangMasukController extends Controller
                         'id_produk' => $item['id_produk'],
                         'jumlah_barang' => $item['qty'],
                         'harga_satuan' => $item['harga'],
-                        'total_harga' => $item['qty'] * $item['harga'],
+                        'sub_total' => $item['qty'] * $item['harga'],
                     ]);
 
                     // Tambah stok produk
