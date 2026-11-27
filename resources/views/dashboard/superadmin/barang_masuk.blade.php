@@ -41,7 +41,8 @@
                         <!-- Filter Supplier -->
                         <div class="flex flex-col gap-2">
                             <label for="supplier" class="text-sm text-gray-500">Pengirim (Supplier)</label>
-                            <input type="text" id="supplier" name="supplier" value="{{ request('supplier') }}" placeholder="Nama Pengirim"
+                            <input type="text" id="supplier" name="supplier" value="{{ request('supplier') }}"
+                                placeholder="Nama Pengirim"
                                 class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
 
@@ -55,19 +56,24 @@
                         <!-- Filter Tanggal Akhir -->
                         <div class="flex flex-col gap-2">
                             <label for="tanggal_akhir" class="text-sm text-gray-500">Tanggal Akhir</label>
-                            <input type="date" id="tanggal_akhir" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}"
+                            <input type="date" id="tanggal_akhir" name="tanggal_akhir"
+                                value="{{ request('tanggal_akhir') }}"
                                 class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                     </div>
 
                     <!-- Tombol Aksi -->
                     <div class="flex items-center gap-4 pb-1 pr-4">
-                        <button type="submit" class="cursor-pointer p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition" aria-label="Cari">
+                        <button type="submit"
+                            class="cursor-pointer p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition"
+                            aria-label="Cari">
                             <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                             </svg>
                         </button>
-                        <a href="{{ route('superadmin.barang_masuk') }}" class="px-5 py-1.5 border border-red-300 text-red-700 text-xs rounded-full cursor-pointer hover:bg-red-50">
+                        <a href="{{ route('superadmin.barang_masuk') }}"
+                            class="px-5 py-1.5 border border-red-300 text-red-700 text-xs rounded-full cursor-pointer hover:bg-red-50">
                             Reset
                         </a>
                     </div>
@@ -258,6 +264,13 @@
                 </div>
             </form>
         </div>
+        @if (($barangMasuk ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $barangMasuk->total() > 0)
+            <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+                @if (($barangMasuk ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                    <div class="mt-6">{{ $barangMasuk->onEachSide(1)->links('pagination.tombol') }}</div>
+                @endif
+            </div>
+        @endif
 
         @include('partials.barang_masuk.edit')
         @include('partials.barang_masuk.hapus')
@@ -265,77 +278,77 @@
 
     <script src="{{ asset('js/transaksiMasuk.js') }}"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const formFilter = document.getElementById('formFilter');
-        const btnReset = document.getElementById('btnResetFilter');
-        const tbody = document.querySelector('#listSection tbody');
+        document.addEventListener('DOMContentLoaded', function () {
+            const formFilter = document.getElementById('formFilter');
+            const btnReset = document.getElementById('btnResetFilter');
+            const tbody = document.querySelector('#listSection tbody');
 
-        // Fungsi Fetch Data
-        async function fetchData() {
-            const supplier = document.getElementById('supplier').value;
-            const tglAwal = document.getElementById('tanggal_awal').value;
-            const tglAkhir = document.getElementById('tanggal_akhir').value;
+            // Fungsi Fetch Data
+            async function fetchData() {
+                const supplier = document.getElementById('supplier').value;
+                const tglAwal = document.getElementById('tanggal_awal').value;
+                const tglAkhir = document.getElementById('tanggal_akhir').value;
 
-            // Tampilkan loading di tabel (opsional)
-            tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-gray-500">Memuat data...</td></tr>`;
+                // Tampilkan loading di tabel (opsional)
+                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-gray-500">Memuat data...</td></tr>`;
 
-            // Bikin URL parameter
-            const params = new URLSearchParams({
-                supplier: supplier,
-                tanggal_awal: tglAwal,
-                tanggal_akhir: tglAkhir
-            });
-
-            try {
-                // Tembak ke URL dengan parameter
-                const response = await fetch(`{{ route('superadmin.barang_masuk') }}?${params.toString()}`, {
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+                // Bikin URL parameter
+                const params = new URLSearchParams({
+                    supplier: supplier,
+                    tanggal_awal: tglAwal,
+                    tanggal_akhir: tglAkhir
                 });
 
-                const html = await response.text();
-                
-                // Parsing HTML response untuk ngambil isi tbody doang
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const newTbody = doc.querySelector('#listSection tbody').innerHTML;
+                try {
+                    // Tembak ke URL dengan parameter
+                    const response = await fetch(`{{ route('superadmin.barang_masuk') }}?${params.toString()}`, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
 
-                // Timpa tabel lama dengan yang baru
-                tbody.innerHTML = newTbody;
-                
-                // Bind ulang event listener ke tombol detail yang baru
-                bindDetailButtons();
+                    const html = await response.text();
 
-            } catch (error) {
-                console.error(error);
-                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-red-500">Gagal mengambil data.</td></tr>`;
+                    // Parsing HTML response untuk ngambil isi tbody doang
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newTbody = doc.querySelector('#listSection tbody').innerHTML;
+
+                    // Timpa tabel lama dengan yang baru
+                    tbody.innerHTML = newTbody;
+
+                    // Bind ulang event listener ke tombol detail yang baru
+                    bindDetailButtons();
+
+                } catch (error) {
+                    console.error(error);
+                    tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-red-500">Gagal mengambil data.</td></tr>`;
+                }
             }
-        }
 
-        // Event saat tombol cari diklik
-        formFilter.addEventListener('submit', function(e) {
-            e.preventDefault(); // Mencegah reload halaman
-            fetchData();
+            // Event saat tombol cari diklik
+            formFilter.addEventListener('submit', function (e) {
+                e.preventDefault(); // Mencegah reload halaman
+                fetchData();
+            });
+
+            // Event saat input tanggal diganti (Auto filter)
+            document.getElementById('tanggal_awal').addEventListener('change', fetchData);
+            document.getElementById('tanggal_akhir').addEventListener('change', fetchData);
+
+            // Event tombol reset
+            btnReset.addEventListener('click', function () {
+                document.getElementById('supplier').value = '';
+                document.getElementById('tanggal_awal').value = '';
+                document.getElementById('tanggal_akhir').value = '';
+                fetchData();
+            });
+
+            // (Opsional) Bikin tombol detail tetep jalan setelah filter
+            function bindDetailButtons() {
+                // Kalau fungsi detail lo ada di file terpisah, panggil ulang inisialisasinya di sini
+                // Kalau fungsi detail lo pake onclick inline, abaikan ini.
+            }
         });
-
-        // Event saat input tanggal diganti (Auto filter)
-        document.getElementById('tanggal_awal').addEventListener('change', fetchData);
-        document.getElementById('tanggal_akhir').addEventListener('change', fetchData);
-
-        // Event tombol reset
-        btnReset.addEventListener('click', function() {
-            document.getElementById('supplier').value = '';
-            document.getElementById('tanggal_awal').value = '';
-            document.getElementById('tanggal_akhir').value = '';
-            fetchData();
-        });
-
-        // (Opsional) Bikin tombol detail tetep jalan setelah filter
-        function bindDetailButtons() {
-            // Kalau fungsi detail lo ada di file terpisah, panggil ulang inisialisasinya di sini
-            // Kalau fungsi detail lo pake onclick inline, abaikan ini.
-        }
-    });
     </script>
 @endsection

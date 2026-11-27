@@ -38,10 +38,10 @@
                         </select>
                     </div>
                     <!-- <div class="flex flex-col gap-2">
-                                                                                        <label class="text-sm text-gray-600">No. Invoice (Opsional)</label>
-                                                                                        <input type="text" name="no_invoice" placeholder="Contoh: INV/2023/10/001" maxlength="50"
-                                                                                            class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
-                                                                                    </div> -->
+                                                                                            <label class="text-sm text-gray-600">No. Invoice (Opsional)</label>
+                                                                                            <input type="text" name="no_invoice" placeholder="Contoh: INV/2023/10/001" maxlength="50"
+                                                                                                class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
+                                                                                        </div> -->
                 </div>
 
                 <!-- INPUT PRODUK -->
@@ -216,6 +216,13 @@
                     </div>
                 </div>
             </div>
+            @if (($transaksiKeluar ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $transaksiKeluar->total() > 0)
+                <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+                    @if (($transaksiKeluar ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                        <div class="mt-6">{{ $transaksiKeluar->onEachSide(1)->links('pagination.tombol') }}</div>
+                    @endif
+                </div>
+            @endif
         @endforeach
     </div>
 

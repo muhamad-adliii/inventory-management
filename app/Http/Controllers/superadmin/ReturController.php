@@ -17,7 +17,10 @@ class ReturController extends Controller
     public function index()
     {
         // Ambil semua transaksi masuk untuk dropdown
-        $transaksiMasuk = TransaksiMasuk::with('supplier')->orderBy('id_transaksi_masuk', 'desc')->get();
+        $transaksiMasuk = TransaksiMasuk::with('supplier')
+            ->orderBy('id_transaksi_masuk', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         // Ambil history retur
         $retur = Retur::with(['akun', 'detailRetur.produk', 'detailRetur.transaksiMasuk.supplier'])->orderBy('id_retur', 'asc')->get();

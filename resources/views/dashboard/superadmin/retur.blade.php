@@ -112,7 +112,7 @@
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                            {{ match ($r->status_retur) {
+                                                                                                                                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -172,7 +172,7 @@
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                            {{ match ($r->status_retur) {
+                                                                                                                                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -235,7 +235,7 @@
                             <dd>: {{ $r->alasan }}</dd>
                             <dt>Status</dt>
                             <dd class="uppercase text-xs font-bold
-                                                        {{ match ($r->status_retur) {
+                                                                        {{ match ($r->status_retur) {
                 'approved' => 'text-green-600',
                 'rejected' => 'text-red-600',
                 default => 'text-yellow-600',
@@ -274,6 +274,13 @@
                     </div>
                 </div>
             </div>
+            @if (($retur ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $retur->total() > 0)
+                <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+                    @if (($retur ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                        <div class="mt-6">{{ $retur->onEachSide(1)->links('pagination.tombol') }}</div>
+                    @endif
+                </div>
+            @endif
         @endforeach
 
         @include('partials.retur.aksi')

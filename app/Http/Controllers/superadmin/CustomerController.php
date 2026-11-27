@@ -12,7 +12,9 @@ class CustomerController extends Controller
 {
     public function index()
     {
-        $customer = Customer::orderBy('id_customer', 'asc')->get();
+        $customer = Customer::orderBy('id_customer', 'asc')
+        ->paginate(10)
+        ->withQueryString();
 
         return view('dashboard.superadmin.customer', compact('customer'));
     }

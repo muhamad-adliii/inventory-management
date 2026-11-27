@@ -103,6 +103,13 @@
                     </div>
                 </div>
             </div>
+            @if (($kategori ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $kategori->total() > 0)
+                <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+                    @if (($kategori ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                        <div class="mt-6">{{ $kategori->onEachSide(1)->links('pagination.tombol') }}</div>
+                    @endif
+                </div>
+            @endif
         </div>
         @include('partials.kategori.tambah')
         @include('partials.kategori.edit')

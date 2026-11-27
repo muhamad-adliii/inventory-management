@@ -154,9 +154,11 @@
                         <table class="min-w-200 md:min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">NO</th>
+                                    <th scope="col"
+                                        class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">NO</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Nama</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Username</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Username
+                                    </th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Role</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Aksi</th>
                                 </tr>
@@ -167,20 +169,23 @@
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-semibold text-gray-900 sm:pl-6">
                                             {{ $users->firstItem() + $loop->index }}
                                         </td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">{{ $item->nama }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">{{ $item->nama }}
+                                        </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-700">{{ $item->username }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm">
                                             @if ($item->role === 'superadmin')
-                                                <span class="inline-flex items-center rounded-full bg-[#e4ebf5] px-2.5 py-0.5 text-xs font-medium text-[#345a94]">Super Admin</span>
+                                                <span
+                                                    class="inline-flex items-center rounded-full bg-[#e4ebf5] px-2.5 py-0.5 text-xs font-medium text-[#345a94]">Super
+                                                    Admin</span>
                                             @else
-                                                <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">Admin</span>
+                                                <span
+                                                    class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">Admin</span>
                                             @endif
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm">
                                             <div class="flex items-center gap-2">
                                                 <button type="button" title="Edit" aria-label="Edit {{ $item->nama }}"
-                                                    data-modal-target="editAkunModal{{ $item->id_akun }}"
-                                                    class="cursor-pointer">
+                                                    data-modal-target="editAkunModal{{ $item->id_akun }}" class="cursor-pointer">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -190,8 +195,7 @@
 
                                                 @if ($item->id_akun !== auth()->id())
                                                     <button type="button" title="Hapus" aria-label="Hapus {{ $item->nama }}"
-                                                        data-modal-target="hapusAkunModal{{ $item->id_akun }}"
-                                                        class="cursor-pointer">
+                                                        data-modal-target="hapusAkunModal{{ $item->id_akun }}" class="cursor-pointer">
                                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                                             stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -207,13 +211,15 @@
                         </table>
                     </div>
 
-                    @if ($users->hasPages())
-                        <div class="border-t border-gray-100 px-5 py-3.5">
-                            {{ $users->links() }}
-                        </div>
-                    @endif
                 @endif
             </div>
+            @if (($users ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $users->total() > 0)
+                <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+                    @if (($users ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                        <div class="mt-6">{{ $users->onEachSide(1)->links('pagination.tombol') }}</div>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 

@@ -15,7 +15,8 @@ class SupplierController extends Controller
     {
         $supplier = Supplier::withCount('produk')
             ->orderBy('id_supplier', 'asc')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('dashboard.superadmin.supplier', compact('supplier'));
     }
