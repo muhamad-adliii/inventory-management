@@ -1,6 +1,11 @@
 @extends('layouts.app-admin')
 
 @section('content')
+    <style>
+        .sidebar_barang_keluar {
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     <div class="p-6">
         <h3 class="text-xl md:text-2xl uppercase font-medium">Transaksi Keluar</h3>
 
@@ -17,61 +22,74 @@
                 Keluar</button>
         </div>
 
-        <div id="formSection" class="tab-section mt-6 bg-white rounded-2xl shadow p-6">
+        <div id="formSection" class="tab-section mt-6 bg-white rounded-2xl shadow p-4 md:p-6">
             <form action="{{ route('transaksi_keluar.store') }}" method="POST" id="formTransaksiKeluar">
                 @csrf
+
                 <!-- HEADER -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="flex flex-col gap-2">
-                        <label class="text-sm text-gray-600">Customer</label>
-                        <select name="id_customer" required
-                            class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                    <div class="flex flex-col gap-2 min-w-0">
+                        <label for="id_customer_keluar" class="text-sm text-gray-600">Customer</label>
+                        <select id="id_customer_keluar" name="id_customer" required
+                            class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">-- Pilih Customer --</option>
                             @foreach ($customer as $c)
                                 <option value="{{ $c->id_customer }}">{{ $c->nama_customer }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <!-- <div class="flex flex-col gap-2">
-                                                                                            <label class="text-sm text-gray-600">No. Invoice (Opsional)</label>
-                                                                                            <input type="text" name="no_invoice" placeholder="Contoh: INV/2023/10/001" maxlength="50"
-                                                                                                class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
-                                                                                        </div> -->
                 </div>
 
                 <!-- INPUT PRODUK -->
-                <div class="grid grid-cols-2 md:grid-cols-12 gap-3 items-center mt-8">
-                    <select id="inProdukKeluar"
-                        class="col-span-2 md:col-span-5 border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600">
-                        <option value="">Pilih Produk</option>
-                        @foreach ($produk ?? [] as $p)
-                            <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga }}" data-stok="{{ $p->stok }}"
-                                data-satuan="{{ $p->satuan }}">
-                                {{ $p->nama_produk }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <input type="number" id="inQtyKeluar" placeholder="Qty" min="1"
-                        class="col-span-1 md:col-span-2 border border-gray-300 rounded-lg px-3 py-2.5 text-sm">
+                <!-- mobile: 2 kolom | tablet: 6 kolom | desktop lebar (xl): 12 kolom -->
+                <div class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-3 md:gap-4 items-end mt-8">
+                    <div class="col-span-2 md:col-span-6 xl:col-span-4 flex flex-col gap-2 min-w-0">
+                        <label for="inProdukKeluar" class="text-sm text-gray-600">Produk</label>
+                        <select id="inProdukKeluar"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Pilih Produk</option>
+                            @foreach ($produk ?? [] as $p)
+                                <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga }}" data-stok="{{ $p->stok }}"
+                                    data-satuan="{{ $p->satuan }}">
+                                    {{ $p->nama_produk }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                    <!-- Readonly Stok & Harga -->
-                    <input type="text" id="inStokKeluar" readonly placeholder="Stok"
-                        class="col-span-1 md:col-span-2 border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-gray-100 cursor-not-allowed">
-                    <input type="number" id="inHargaKeluar" readonly placeholder="Harga"
-                        class="col-span-2 md:col-span-2 border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-gray-100 cursor-not-allowed">
+                    <div class="col-span-1 md:col-span-2 xl:col-span-2 flex flex-col gap-2 min-w-0">
+                        <label for="inQtyKeluar" class="text-sm text-gray-600">Qty</label>
+                        <input type="number" id="inQtyKeluar" placeholder="Qty" min="1"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
 
-                    <button type="button" id="btnTambahKeluar"
-                        class="col-span-2 md:col-span-1 bg-gray-900 hover:bg-gray-700 text-white rounded-md py-2.5 text-xs font-medium cursor-pointer transition-colors">
-                        Tambahkan
-                    </button>
+                    <div class="col-span-1 md:col-span-2 xl:col-span-2 flex flex-col gap-2 min-w-0">
+                        <label for="inStokKeluar" class="text-sm text-gray-600">Stok</label>
+                        <input type="text" id="inStokKeluar" readonly placeholder="Stok"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-gray-100 cursor-not-allowed">
+                    </div>
+
+                    <div class="col-span-2 md:col-span-2 xl:col-span-2 flex flex-col gap-2 min-w-0">
+                        <label for="inHargaKeluar" class="text-sm text-gray-600">Harga</label>
+                        <input type="number" id="inHargaKeluar" readonly placeholder="Harga"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-gray-100 cursor-not-allowed">
+                    </div>
+
+                    <div class="col-span-2 md:col-span-6 xl:col-span-2 min-w-0">
+                        <button type="button" id="btnTambahKeluar"
+                            class="w-full bg-gray-900 hover:bg-gray-700 text-white rounded-full py-2.5 text-sm font-medium cursor-pointer transition-colors whitespace-nowrap">
+                            Tambahkan
+                        </button>
+                    </div>
                 </div>
                 <p id="pesanBarisKeluar" class="text-xs text-red-600 mt-2 hidden"></p>
 
                 <!-- TABEL -->
-                <div class="overflow-x-auto mt-8">
-                    <table class="min-w-full text-sm">
+                <div class="overflow-x-auto mt-8 -mx-4 px-4 md:mx-0 md:px-0">
+                    <table class="w-full min-w-150 text-sm">
                         <thead>
-                            <tr class="text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200">
+                            <tr
+                                class="text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200 whitespace-nowrap">
                                 <th class="py-3 px-2 text-left">No</th>
                                 <th class="py-3 px-2 text-left">Produk</th>
                                 <th class="py-3 px-2 text-left">Qty</th>
@@ -88,7 +106,8 @@
                         <tfoot>
                             <tr class="border-b border-gray-100">
                                 <td colspan="4" class="py-4 px-2 text-right font-semibold">Grand Total</td>
-                                <td colspan="2" class="py-4 px-2 font-semibold text-lg" id="grandTotalKeluar">0</td>
+                                <td colspan="2" class="py-4 px-2 font-semibold text-lg whitespace-nowrap"
+                                    id="grandTotalKeluar">0</td>
                             </tr>
                         </tfoot>
                     </table>
@@ -97,7 +116,8 @@
                 <div id="hiddenInputsKeluar"></div>
 
                 <div class="flex justify-end mt-6">
-                    <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md">
+                    <button type="submit"
+                        class="w-full md:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md cursor-pointer transition-colors">
                         Simpan Transaksi
                     </button>
                 </div>
@@ -215,4 +235,5 @@
     </div>
 
     <script src="{{ asset('js/transaksiKeluar.js') }}"></script>
+    @include('partials.logout.logout')
 @endsection

@@ -1,6 +1,11 @@
 @extends('layouts.app-admin')
 
 @section('content')
+    <style>
+        .sidebar_barang_masuk {
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     <div class="p-6">
         <h3 class="text-xl md:text-2xl uppercase font-medium">Transaksi Masuk</h3>
         <div class="flex capitalize font-medium mt-2">
@@ -30,34 +35,47 @@
         <div id="listSection" class="tab-section hidden mt-8">
             <div class="bg-white rounded-lg shadow-lg overflow-hidden p-6">
                 <!-- FILTER -->
-                <form action="#" class="flex flex-wrap justify-between items-end gap-6">
-                    <div class="flex flex-col gap-2">
-                        <label for="filterPengirim" class="text-l text-gray-500">Supplier</label>
-                        <input type="text" id="filterPengirim" placeholder="Nama Pengirim"
-                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-80 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <!-- FILTER -->
+                <form id="formFilter" class="flex flex-wrap justify-between items-end gap-6">
+                    <div class="flex flex-wrap gap-4 flex-1">
+                        <!-- Filter Supplier -->
+                        <div class="flex flex-col gap-2">
+                            <label for="supplier" class="text-sm text-gray-500">Pengirim (Supplier)</label>
+                            <input type="text" id="supplier" name="supplier" value="{{ request('supplier') }}"
+                                placeholder="Nama Pengirim"
+                                class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <!-- Filter Tanggal Awal -->
+                        <div class="flex flex-col gap-2">
+                            <label for="tanggal_awal" class="text-sm text-gray-500">Tanggal Awal</label>
+                            <input type="date" id="tanggal_awal" name="tanggal_awal" value="{{ request('tanggal_awal') }}"
+                                class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <!-- Filter Tanggal Akhir -->
+                        <div class="flex flex-col gap-2">
+                            <label for="tanggal_akhir" class="text-sm text-gray-500">Tanggal Akhir</label>
+                            <input type="date" id="tanggal_akhir" name="tanggal_akhir"
+                                value="{{ request('tanggal_akhir') }}"
+                                class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
                     </div>
-                    <!-- <div class="flex flex-col gap-2">
-                                        <label for="filterAwal" class="text-xs text-gray-500">Tanggal Awal</label>
-                                        <input type="date" id="filterAwal"
-                                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        <label for="filterAkhir" class="text-xs text-gray-500">Tanggal Akhir</label>
-                                        <input type="date" id="filterAkhir"
-                                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    </div> -->
+
+                    <!-- Tombol Aksi -->
                     <div class="flex items-center gap-4 pb-1 pr-4">
-                        <button type="button" class="cursor-pointer" aria-label="Cari">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                stroke="currentColor" class="w-5 h-5">
+                        <button type="submit"
+                            class="cursor-pointer p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition"
+                            aria-label="Cari">
+                            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                             </svg>
                         </button>
-                        <button type="reset"
+                        <a href="{{ route('superadmin.barang_masuk') }}"
                             class="px-5 py-1.5 border border-red-300 text-red-700 text-xs rounded-full cursor-pointer hover:bg-red-50">
                             Reset
-                        </button>
+                        </a>
                     </div>
                 </form>
 
@@ -75,75 +93,6 @@
                                 <th class="px-4 py-3 text-center font-semibold">Detail</th>
                             </tr>
                         </thead>
-                        <!-- <tbody class="text-sm text-gray-900">
-                                    {{-- Versi BE nanti:
-                                    @forelse ($barangMasuk as $item)
-                                    <tr class="border-t border-gray-100">
-                                        <td class="px-4 py-4">{{ $loop->iteration }}</td>
-                                        <td class="px-4 py-4">{{ $item->id_transaksi_masuk }}</td>
-                                        ...
-                                    </tr>
-                                    @empty
-                                    @endforelse
-                                    --}}
-
-                                    <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 py-4">1</td>
-                                        <td class="px-4 py-4">TRM004</td>
-                                        <td class="px-4 py-4">2 pcs</td>
-                                        <td class="px-4 py-4">Rp. 200.000</td>
-                                        <td class="px-4 py-4">CV Anderson</td>
-                                        <td class="px-4 py-4">Minggu, 19 Oktober 2025</td>
-                                        <td class="px-4 py-4 text-center">
-                                            <button type="button" data-tab="detailSection"
-                                                class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
-                                                Detail
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 py-4">2</td>
-                                        <td class="px-4 py-4">TRM003</td>
-                                        <td class="px-4 py-4">2 pcs</td>
-                                        <td class="px-4 py-4">Rp. 200.000</td>
-                                        <td class="px-4 py-4">CV Anderson</td>
-                                        <td class="px-4 py-4">Minggu, 19 Oktober 2025</td>
-                                        <td class="px-4 py-4 text-center">
-                                            <button type="button" data-tab="detailSection"
-                                                class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
-                                                Detail
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 py-4">3</td>
-                                        <td class="px-4 py-4">TRM002</td>
-                                        <td class="px-4 py-4">2 pcs</td>
-                                        <td class="px-4 py-4">Rp. 200.000</td>
-                                        <td class="px-4 py-4">CV Anderson</td>
-                                        <td class="px-4 py-4">Minggu, 19 Oktober 2025</td>
-                                        <td class="px-4 py-4 text-center">
-                                            <button type="button" data-tab="detailSection"
-                                                class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
-                                                Detail
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 py-4">4</td>
-                                        <td class="px-4 py-4">TRM001</td>
-                                        <td class="px-4 py-4">2 pcs</td>
-                                        <td class="px-4 py-4">Rp. 200.000</td>
-                                        <td class="px-4 py-4">CV Anderson</td>
-                                        <td class="px-4 py-4">Minggu, 19 Oktober 2025</td>
-                                        <td class="px-4 py-4 text-center">
-                                            <button type="button" data-tab="detailSection"
-                                                class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
-                                                Detail
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody> -->
                         <tbody class="text-sm text-gray-900">
                             @forelse ($barangMasuk as $item)
                                 <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
@@ -155,11 +104,11 @@
                                         {{ $item->detailTransaksiMasuk->first()?->produk?->satuan ?? 'pcs' }}
                                     </td>
                                     <td class="px-4 py-4">
-                                        Rp. {{ number_format($item->detailTransaksiMasuk->sum('sub_total'), 0, ',', '.') }}
+                                        Rp. {{ number_format($item->total_harga, 0, ',', '.') }}
                                     </td>
                                     <td class="px-4 py-4">{{ $item->supplier->nama_supplier ?? '-' }}</td>
                                     <td class="px-4 py-4">
-                                        {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('l, d F Y') }}
+                                        {{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}
                                     </td>
                                     <td class="px-4 py-4 text-center">
                                         <button type="button" data-id="{{ $item->id_transaksi_masuk }}" data-tab="detailSection"
@@ -207,6 +156,8 @@
                         <dd id="detailPetugas">: -</dd>
                         <dt>Tanggal Transaksi</dt>
                         <dd id="detailTanggal">: -</dd>
+                        <!-- <dt>Bukti Invoice</dt>
+                                    <dd id="detailFoto">: -</dd> -->
                     </dl>
 
                     <!-- detail barang -->
@@ -218,7 +169,7 @@
                                     <th class="px-4 py-3 text-left font-semibold">No</th>
                                     <th class="px-4 py-3 text-left font-semibold">Nama Barang</th>
                                     <th class="px-4 py-3 text-left font-semibold">Jumlah</th>
-                                    <th class="px-4 py-3 text-left font-semibold">Harga Satuan</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Harga Beli Satuan</th>
                                     <th class="px-4 py-3 text-left font-semibold">Total Harga</th>
                                 </tr>
                             </thead>
@@ -226,19 +177,27 @@
                                 <!-- Akan diisi oleh JS -->
                             </tbody>
                         </table>
+                        <div class="mt-6 border-t border-gray-200 pt-6">
+                            <h3 class="text-sm text-gray-800 mb-3">Bukti Invoice / Nota</h3>
+                            <div id="containerFoto" class="hidden">
+                                <img id="imgDetailFoto" src="" alt="Bukti Nota"
+                                    class="w-full max-w-2xl rounded-lg border border-gray-300 shadow-sm object-contain">
+                            </div>
+                            <p id="textNoFoto" class="text-sm text-gray-500 italic">Tidak ada foto nota.</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div id="formSection" class="tab-section mt-8">
-            <form action="{{ route('barang_masuk.store') }}" method="POST" id="formTransaksi"
-                class="bg-white rounded-2xl shadow p-6">
+            <form action="{{ route('barang_masuk.store') }}" method="POST" enctype="multipart/form-data" id="formTransaksi"
+                class="bg-white rounded-2xl shadow p-4 md:p-6">
                 @csrf
 
                 <!-- HEADER TRANSAKSI -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="flex flex-col gap-2">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+                    <div class="flex flex-col gap-2 min-w-0">
                         <label for="id_supplier_masuk" class="text-l text-gray-600">Supplier</label>
                         <select id="id_supplier_masuk" name="id_supplier" required
                             class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -248,43 +207,65 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="flex flex-col gap-2">
-                        <label for="no_invoice" class="text-l text-gray-600">No. Invoice (Opsional)</label>
+                    <div class="flex flex-col gap-2 min-w-0">
+                        <label for="no_invoice" class="text-l text-gray-600">No. Invoice</label>
                         <input type="text" id="no_invoice" name="no_invoice" value="{{ old('no_invoice') }}" maxlength="50"
                             placeholder="Contoh: INV/2023/10/001"
-                            class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="flex flex-col gap-2 min-w-0 md:col-span-2 xl:col-span-1">
+                        <label for="foto_invoice" class="text-l text-gray-600">Upload Foto Invoice/Nota</label>
+                        <input type="file" id="foto_invoice" name="foto_invoice" accept="image/*" required
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-800 file:px-3 file:py-1 file:text-white">
                     </div>
                 </div>
 
                 <!-- BARIS INPUT PRODUK -->
-                <div class="grid grid-cols-2 md:grid-cols-12 gap-3 items-center mt-8">
-                    <select id="inProduk"
-                        class="col-span-2 md:col-span-5 border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="">Pilih Produk</option>
-                        @foreach ($produk ?? [] as $p)
-                            <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga }}">{{ $p->nama_produk }}</option>
-                        @endforeach
-                    </select>
-                    <input type="number" id="inQty" placeholder="Qty" min="1"
-                        class="col-span-1 md:col-span-2 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <input type="number" id="inHarga" readonly placeholder="Harga Satuan" min="0"
-                        class="col-span-1 md:col-span-3 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <button type="button" id="btnTambah"
-                        class="col-span-2 md:col-span-2 bg-gray-900 hover:bg-gray-700 text-white rounded-full py-2.5 text-sm font-medium cursor-pointer transition-colors">
-                        Tambahkan
-                    </button>
+                <!-- mobile: 2 kolom | tablet: 6 kolom | desktop lebar (xl): 12 kolom -->
+                <div class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-3 md:gap-4 items-end mt-8">
+                    <div class="col-span-2 md:col-span-6 xl:col-span-5 flex flex-col gap-2 min-w-0">
+                        <label for="inProduk" class="text-l text-gray-600">Produk</label>
+                        <select id="inProduk"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Pilih Produk</option>
+                            @foreach ($produk ?? [] as $p)
+                                <option value="{{ $p->id_produk }}">{{ $p->nama_produk }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 xl:col-span-2 flex flex-col gap-2 min-w-0">
+                        <label for="inQty" class="text-l text-gray-600">Qty</label>
+                        <input type="number" id="inQty" placeholder="Qty" min="1"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 xl:col-span-3 flex flex-col gap-2 min-w-0">
+                        <label for="inHarga" class="text-l text-gray-600">Harga Beli Satuan</label>
+                        <input type="number" id="inHarga" placeholder="Harga Beli" min="0"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="col-span-2 md:col-span-2 xl:col-span-2 flex flex-col gap-2 min-w-0">
+                        <label class="text-l text-gray-600 invisible hidden md:block">Aksi</label>
+                        <button type="button" id="btnTambah"
+                            class="w-full bg-gray-900 hover:bg-gray-700 text-white rounded-full py-2.5 text-sm font-medium cursor-pointer transition-colors whitespace-nowrap">
+                            Tambahkan
+                        </button>
+                    </div>
                 </div>
                 <p id="pesanBaris" class="text-xs text-red-600 mt-2 hidden"></p>
 
                 <!-- TABEL ITEM -->
-                <div class="overflow-x-auto mt-8">
-                    <table class="min-w-full text-sm">
+                <div class="overflow-x-auto mt-8 -mx-4 px-4 md:mx-0 md:px-0">
+                    <table class="w-full min-w-150 text-sm">
                         <thead>
-                            <tr class="text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200">
+                            <tr
+                                class="text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200 whitespace-nowrap">
                                 <th class="py-3 px-2 text-left">No</th>
                                 <th class="py-3 px-2 text-left">Produk</th>
                                 <th class="py-3 px-2 text-left">Qty</th>
-                                <th class="py-3 px-2 text-left">Harga Satuan</th>
+                                <th class="py-3 px-2 text-left">Harga Beli Satuan</th>
                                 <th class="py-3 px-2 text-left">Sub Total</th>
                                 <th class="py-3 px-2 text-left">Opsi</th>
                             </tr>
@@ -297,27 +278,35 @@
                         </tbody>
                         <tfoot>
                             <tr class="border-b border-gray-100">
-                                <td colspan="4" class="py-4 px-2 text-right font-semibold">Grand Total</td>
-                                <td colspan="2" class="py-4 px-2 font-semibold text-lg" id="grandTotal">Rp. 0</td>
+                                <td colspan="4" class="py-4 px-2 text-right font-semibold">Total Harga</td>
+                                <td colspan="2" class="py-4 px-2 font-semibold text-lg whitespace-nowrap" id="grandTotal">
+                                    Rp. 0</td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
 
-                <!-- hidden inputs dibiarkan, JS yang akan isi -->
                 <div id="hiddenInputs"></div>
 
                 <div class="flex justify-end mt-6">
                     <button type="submit"
-                        class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md cursor-pointer transition-colors">
+                        class="w-full md:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md cursor-pointer transition-colors">
                         Simpan Transaksi
                     </button>
                 </div>
             </form>
         </div>
+        @if (($barangMasuk ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $barangMasuk->total() > 0)
+            <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+                @if (($barangMasuk ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                    <div class="mt-6">{{ $barangMasuk->onEachSide(1)->links('pagination.tombol') }}</div>
+                @endif
+            </div>
+        @endif
 
         @include('partials.barang_masuk.edit')
         @include('partials.barang_masuk.hapus')
+        @include('partials.logout.logout')
     </div>
 
     <script src="{{ asset('js/transaksiMasuk.js') }}"></script>

@@ -1,19 +1,25 @@
 <!-- sidebar -->
-<div class="uppercase flex gap-3 mt-6 pl-5">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-        class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round"
-            d="M8.25 21v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21m0 0h4.5V3.545M12.75 21h7.5V10.75M2.25 21h1.5m18 0h-18M2.25 9l4.5-1.636M18.75 3l-1.5.545m0 6.205 3 1m1.5.5-1.5-.5M6.75 7.364V3h-3v18m3-13.636 10.5-3.819" />
-    </svg>
-    <span class="text-l font-bold">Stockly</span>
+<div class="px-1 mt-5">
+    <div class="flex items-center ">
+        <img src="{{ asset('image/logo.png') }}" alt="Logo Stockly" class="w-24 h-16 object-contain">
+
+        <div class="flex flex-col">
+            <span class="text-2xl font-bold tracking-wide">
+                Stockly
+            </span>
+            <span class="text-xs text-slate-400">
+                Inventory Management
+            </span>
+        </div>
+    </div>
 </div>
 <!-- list sidebar -->
 <div class="flex flex-col capitalize gap-48 justify-between">
     <nav class="p-4">
-        <ul class="space-y-2 mt-8">
+        <ul class="space-y-2 mt-6">
             <li>
                 <a href="{{ url('/admin/dashboard') }}"
-                    class="flex gap-3 font-medium px-2 py-2 rounded-lg bg-gray-200 transition duration-200">
+                    class="sidebar_dashboard flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="size-6">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -25,7 +31,7 @@
             <span class="text-sm text-gray-500">master data</span>
             <li>
                 <a href="{{ url('/admin/produk') }}"
-                    class="flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200 ">
+                    class="sidebar_produk flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200 ">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="size-6">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -37,7 +43,7 @@
             <span class="text-sm text-gray-500">transaksi</span>
             <li>
                 <a href="{{ url('/admin/barang_masuk') }}"
-                    class="flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    class="sidebar_barang_masuk flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="size-6">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -48,7 +54,7 @@
             </li>
             <li>
                 <a href="{{ url('/transaksi_keluar') }}"
-                    class="flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    class="sidebar_barang_keluar flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="size-6">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -58,7 +64,7 @@
                 </a>
             </li>
             <li>
-                <a class="flex gap-3 duration-200 font-medium px-2 py-2 rounded-lg transition hover:bg-gray-200"
+                <a class="sidebar_retur flex gap-3 duration-200 font-medium px-2 py-2 rounded-lg transition hover:bg-gray-200"
                     href="{{ url('/retur') }}">
                     <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"
                         xmlns="http://www.w3.org/2000/svg">
@@ -68,10 +74,10 @@
                     <span class="text-base">retur barang</span>
                 </a>
             </li>
-            <span class="text-sm text-gray-500">laporan</span>
+            <span class="text-sm text-gray-500">lainnya</span>
             <li>
                 <a href="{{ url('/admin/laporan') }}"
-                    class="flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    class="sidebar_laporan flex gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="size-6">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -80,20 +86,20 @@
                     <span class="text-base">laporan</span>
                 </a>
             </li>
+            <li>
+                <form id="formLogout" action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="button" id="btnLogoutSidebar" data-modal-target="logoutModal"
+                        class="sidebar_logout cursor-pointer w-full flex items-center gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition text-red-500 duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+                        </svg>
+                        <span class="text-base">logout</span>
+                    </button>
+                </form>
+            </li>
         </ul>
     </nav>
-    <div class="p-4">
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit"
-                class="cursor-pointer w-full flex items-center gap-3 font-medium px-2 py-2 rounded-lg hover:bg-gray-200 transition duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="size-6">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
-                </svg>
-                <span class="text-base">logout</span>
-            </button>
-        </form>
-    </div>
 </div>
