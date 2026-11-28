@@ -81,7 +81,7 @@ class BarangMasukController extends Controller
                         'id_transaksi_masuk' => $idTransaksi,
                         'id_produk' => $item['id_produk'],
                         'jumlah_barang' => $item['qty'],
-                        'harga_satuan' => $item['harga'],
+                        'harga_beli' => $item['harga'],
                         'sub_total' => $item['qty'] * $item['harga'], // FIX: sebelumnya 'total_harga'
                     ]);
 

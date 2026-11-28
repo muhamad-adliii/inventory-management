@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <td class="px-4 py-4">${index + 1}</td>
                             <td class="px-4 py-4">${item.produk ? item.produk.nama_produk : 'Produk dihapus'}</td>
                             <td class="px-4 py-4">${item.jumlah_barang} ${item.produk ? item.produk.satuan : ''}</td>
-                            <td class="px-4 py-4">Rp. ${formatRupiah(item.harga_satuan)}</td>
+                            <td class="px-4 py-4">Rp. ${formatRupiah(item.harga_beli)}</td>
                             <td class="px-4 py-4">Rp. ${formatRupiah(item.sub_total)}</td>
                         `;
                         detailTbody.appendChild(tr);

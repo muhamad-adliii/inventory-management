@@ -41,7 +41,7 @@
                 </div>
                 <div class="mt-5">
                     <p class="font-bold text-xl md:text-2xl">{{ $totalUsers }}</p>
-                    <h3 class="text-gray-600 font-medium text-sm md:text-base capitalize">total users</h3>
+                    <h3 class="text-gray-600 font-medium text-sm md:text-base capitalize">total pengguna</h3>
                 </div>
             </div>
 

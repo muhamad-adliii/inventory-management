@@ -58,13 +58,25 @@
                         class="w-full border rounded-xl px-4 py-2">
                 </div>
                 <div class="flex flex-col gap-2">
-                    <label for="satuan" class="text-base">Satuan :</label>
-                    <select id="satuan" name="satuan" required class="w-full border rounded-xl px-4 py-2">
-                        @foreach (['pcs', 'unit', 'karton'] as $s)
-                            <option value="{{ $s }}" @selected(old('satuan') === $s)>{{ ucfirst($s) }}</option>
+                    <label class="text-base">Satuan :</label>
+                    <select name="satuan" required class="w-full border rounded-xl px-4 py-2">
+                        @foreach (['pcs', 'unit', 'karton', 'dos', 'box', 'lusin', 'kodi', 'rim', 'set', 'pak', 'bal', 'ikat', 'kg', 'gram', 'ton', 'liter', 'mililiter', 'galon', 'jerigen', 'meter', 'centimeter', 'roll', 'yard', 'sak', 'karung', 'pallet', 'container', 'slop', 'bungkus'] as $sat)
+                            <option value="{{ $sat }}" @selected($item->satuan === $sat)>{{ ucfirst($sat) }}</option>
                         @endforeach
                     </select>
                 </div>
+                <!-- <div class="flex flex-col gap-2"> 
+                    <label for="satuan" class="text-base">Satuan :</label> 
+                    <input list="list-satuan" id="satuan" name="satuan" placeholder="Pilih atau ketik satuan..." required 
+                           value="{{ old('satuan') }}" 
+                           class="w-full border rounded-xl px-4 py-2"> 
+                    
+                    <datalist id="list-satuan">
+                        @foreach (['Pcs', 'Unit', 'Karton', 'Dos', 'Box', 'Lusin', 'Kodi', 'Rim', 'Set', 'Pak', 'Bal', 'Ikat', 'Kg', 'Gram', 'Ton', 'Liter', 'Mililiter', 'Galon', 'Jerigen', 'Meter', 'Centimeter', 'Roll', 'Yard', 'Sak', 'Karung', 'Pallet', 'Container', 'Slop', 'Bungkus'] as $s) 
+                            <option value="{{ $s }}">
+                        @endforeach 
+                    </datalist>
+                </div> -->
             </div>
             <div class="flex flex-col gap-2">
                 <label for="stok_minimum" class="text-base">Stok Minimum :</label>

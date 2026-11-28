@@ -206,22 +206,40 @@
                 </div>
 
                 <!-- BARIS INPUT PRODUK -->
-                <div class="grid grid-cols-2 md:grid-cols-12 gap-3 items-center mt-8">
-                    <select id="inProduk"
-                        class="col-span-2 md:col-span-5 border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="">Pilih Produk</option>
-                        @foreach ($produk ?? [] as $p)
-                            <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga }}">{{ $p->nama_produk }}</option>
-                        @endforeach
-                    </select>
-                    <input type="number" id="inQty" placeholder="Qty" min="1"
-                        class="col-span-1 md:col-span-2 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <input type="number" id="inHarga" readonly placeholder="Harga Satuan" min="0"
-                        class="col-span-1 md:col-span-3 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <button type="button" id="btnTambah"
-                        class="col-span-2 md:col-span-2 bg-gray-900 hover:bg-gray-700 text-white rounded-full py-2.5 text-sm font-medium cursor-pointer transition-colors">
-                        Tambahkan
-                    </button>
+                <!-- BARIS INPUT PRODUK -->
+                <div class="grid grid-cols-2 md:grid-cols-12 gap-3 items-end mt-8">
+                    
+                    <!-- Input Produk -->
+                    <div class="col-span-2 md:col-span-5 flex flex-col gap-2">
+                        <label for="inProduk" class="text-l text-gray-600">Produk</label>
+                        <select id="inProduk" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Pilih Produk</option>
+                            @foreach ($produk ?? [] as $p)
+                                <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga }}">{{ $p->nama_produk }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Input Qty -->
+                    <div class="col-span-1 md:col-span-2 flex flex-col gap-2">
+                        <label for="inQty" class="text-l text-gray-600">Qty</label>
+                        <input type="number" id="inQty" placeholder="Qty" min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Input Harga Satuan -->
+                    <div class="col-span-1 md:col-span-3 flex flex-col gap-2">
+                        <label for="inHarga" class="text-l text-gray-600">Harga Satuan</label>
+                        <input type="number" id="inHarga" readonly placeholder="Harga Satuan" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Tombol Tambahkan (dibungkus label invisible biar sejajar) -->
+                    <div class="col-span-2 md:col-span-2 flex flex-col gap-2">
+                        <label class="text-l text-gray-600 invisible">Aksi</label>
+                        <button type="button" id="btnTambah" class="w-full bg-gray-900 hover:bg-gray-700 text-white rounded-full py-2.5 text-sm font-medium cursor-pointer transition-colors">
+                            Tambahkan
+                        </button>
+                    </div>
+
                 </div>
                 <p id="pesanBaris" class="text-xs text-red-600 mt-2 hidden"></p>
 
@@ -246,7 +264,7 @@
                         </tbody>
                         <tfoot>
                             <tr class="border-b border-gray-100">
-                                <td colspan="4" class="py-4 px-2 text-right font-semibold">Grand Total</td>
+                                <td colspan="4" class="py-4 px-2 text-right font-semibold">Total Harga</td>
                                 <td colspan="2" class="py-4 px-2 font-semibold text-lg" id="grandTotal">Rp. 0</td>
                             </tr>
                         </tfoot>

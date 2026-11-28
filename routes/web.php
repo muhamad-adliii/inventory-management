@@ -76,7 +76,3 @@ Route::middleware(['auth', 'role:superadmin,admin'])->group(function () {
     Route::put('/pengaturan/profil', [PengaturanController::class, 'updateProfil'])->name('pengaturan.profil');
     Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
 });
-Route::middleware(['auth'])->group(function () {
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-});

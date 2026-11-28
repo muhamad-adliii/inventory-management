@@ -31,7 +31,7 @@
                         <dt class="text-slate-500">ID akun</dt>
                         <dd class="font-medium text-slate-900">{{ $akun->id_akun }}</dd>
                     </div>
-                    <div>
+                    <!-- <div>
                         <dt class="text-slate-500">Status</dt>
                         <dd>
                             <span
@@ -40,7 +40,7 @@
                                 {{ $status }}
                             </span>
                         </dd>
-                    </div>
+                    </div> -->
                 </dl>
             </section>
 
@@ -79,11 +79,11 @@
                         </div>
                     </div>
 
-                    <div>
+                    <!-- <div>
                         <label for="status" class="mb-1.5 block text-sm font-medium text-slate-700">Status pekerjaan</label>
                         <input type="text" id="status" value="{{ $status }}" disabled
                             class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 sm:max-w-xs">
-                    </div>
+                    </div> -->
 
                     <div class="flex justify-end border-t border-slate-100 pt-4 ">
                         <button type="submit"
@@ -131,8 +131,7 @@
 
                         <div>
                             <label for="password_confirmation"
-                                class="mb-1.5 block text-sm font-medium text-slate-700">Ulangi
-                                password baru</label>
+                                class="mb-1.5 block text-sm font-medium text-slate-700">Konfirmasi password baru</label>
                             <input type="password" id="password_confirmation" name="password_confirmation" required
                                 minlength="8" autocomplete="new-password"
                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/20">

@@ -16,7 +16,7 @@
                 $table->decimal('harga', 12, 2);
                 $table->unsignedInteger('stok')->default(0);
                 $table->integer('stok_minimum')->default(10);
-                $table->enum('satuan', ['pcs', 'unit', 'karton'])->default('pcs');
+                $table->string('satuan', 50)->default('karton'); 
                 $table->text('deskripsi')->nullable();
                 $table->string('path_gambar', 255)->nullable();
                 $table->string('lokasi_rak', 50)->nullable();

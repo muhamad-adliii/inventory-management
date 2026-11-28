@@ -60,10 +60,11 @@
                         <input type="number" name="stok" value="{{ $item->stok }}" min="0" required
                             class="w-full border rounded-xl px-4 py-2">
                     </div>
+
                     <div class="flex flex-col gap-2">
                         <label class="text-base">Satuan :</label>
                         <select name="satuan" required class="w-full border rounded-xl px-4 py-2">
-                            @foreach (['pcs', 'unit', 'karton'] as $sat)
+                            @foreach (['pcs', 'unit', 'karton', 'dos', 'box', 'lusin', 'kodi', 'rim', 'set', 'pak', 'bal', 'ikat', 'kg', 'gram', 'ton', 'liter', 'mililiter', 'galon', 'jerigen', 'meter', 'centimeter', 'roll', 'yard', 'sak', 'karung', 'pallet', 'container', 'slop', 'bungkus'] as $sat)
                                 <option value="{{ $sat }}" @selected($item->satuan === $sat)>{{ ucfirst($sat) }}</option>
                             @endforeach
                         </select>
