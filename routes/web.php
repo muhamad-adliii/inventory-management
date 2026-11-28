@@ -75,4 +75,5 @@ Route::middleware(['auth', 'role:superadmin,admin'])->group(function () {
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
     Route::put('/pengaturan/profil', [PengaturanController::class, 'updateProfil'])->name('pengaturan.profil');
     Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
+    Route::get('/transaksi-keluar/{id}/nota', [TransaksiKeluarController::class, 'cetakNota'])->name('transaksi_keluar.nota');
 });
