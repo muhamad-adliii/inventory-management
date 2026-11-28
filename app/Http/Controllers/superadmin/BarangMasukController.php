@@ -50,7 +50,8 @@ class BarangMasukController extends Controller
     {
         $validated = $request->validate([
             'id_supplier' => 'required|exists:supplier,id_supplier',
-            'no_invoice' => 'nullable|string|max:50',
+            'no_invoice' => 'required|string|max:50', // <-- UBAH JADI REQUIRED
+            'foto_invoice' => 'required|image|max:2048', 
             'items' => 'required|array|min:1',
             'items.*.id_produk' => 'required|exists:produk,id_produk',
             'items.*.qty' => 'required|integer|min:1',
@@ -58,18 +59,23 @@ class BarangMasukController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($validated) {
+            DB::transaction(function () use ($request, $validated) { // <-- TAMBAHKAN $request
                 $idTransaksi = IdGenerator::buat('transaksi_masuk', 'id_transaksi_masuk', 'BM');
-
+                
                 $totalKeseluruhan = 0;
                 foreach ($validated['items'] as $item) {
                     $totalKeseluruhan += $item['qty'] * $item['harga'];
                 }
 
+                // --- SIMPAN FOTO INVOICE DI SINI ---
+                $pathFoto = $request->file('foto_invoice')->store('invoice_masuk', 'public');
+
+                // Simpan Header
                 TransaksiMasuk::create([
                     'id_transaksi_masuk' => $idTransaksi,
                     'tanggal' => now(),
-                    'no_invoice' => $validated['no_invoice'] ?? null,
+                    'no_invoice' => $validated['no_invoice'],
+                    'foto_invoice_path' => $pathFoto, // <-- TAMBAHKAN INI
                     'total_harga' => $totalKeseluruhan,
                     'id_supplier' => $validated['id_supplier'],
                     'id_akun' => auth()->user()->id_akun,
@@ -82,7 +88,7 @@ class BarangMasukController extends Controller
                         'id_produk' => $item['id_produk'],
                         'jumlah_barang' => $item['qty'],
                         'harga_beli' => $item['harga'],
-                        'sub_total' => $item['qty'] * $item['harga'], // FIX: sebelumnya 'total_harga'
+                        'sub_total' => $item['qty'] * $item['harga'],
                     ]);
 
                     Produk::where('id_produk', $item['id_produk'])->increment('stok', $item['qty']);

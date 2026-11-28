@@ -16,7 +16,8 @@ return new class extends Migration {
 
             // Identitas dokumen
             $table->dateTime('tanggal');
-            $table->string('no_invoice', 50)->nullable();
+            $table->string('no_invoice', 50);
+            $table->string('foto_invoice_path');
 
             $table->decimal('total_harga', 14, 2)->default(0); 
 
