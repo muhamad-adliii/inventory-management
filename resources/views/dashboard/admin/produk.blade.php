@@ -1,6 +1,11 @@
 @extends('layouts.app-admin')
 
 @section('content')
+    <style>
+        .sidebar_produk {
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     <div class="wrapper-barang p-6">
         <div class="flex flex-col md:flex-row justify-between md:items-center gap-5">
             <div class="flex flex-col gap-3">
@@ -65,14 +70,16 @@
                                         <div class="flex justify-between items-start mb-2">
                                             <div>
                                                 <h3 class="text-lg font-bold text-gray-800 line-clamp-1">
-                                                    {{ $item->nama_produk }}</h3>
+                                                    {{ $item->nama_produk }}
+                                                </h3>
                                                 <p class="text-xs text-gray-500">ID: {{ $item->id_produk }}</p>
                                             </div>
                                         </div>
 
                                         <!-- Deskripsi Singkat -->
                                         <p class="text-sm text-gray-600 mb-4 line-clamp-2 h-10">
-                                            {{ Str::limit($item->deskripsi, 60) }}</p>
+                                            {{ Str::limit($item->deskripsi, 60) }}
+                                        </p>
 
                                         <!-- Info Harga & Stok -->
                                         <div class="flex justify-between items-center mb-4">
@@ -138,5 +145,6 @@
                 </div>
             </div>
         </div>
+        @include('partials.logout.logout')
     </div>
 @endsection

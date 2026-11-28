@@ -13,6 +13,7 @@ use App\Http\Controllers\superadmin\PenjualanController;
 use App\Http\Controllers\superadmin\ProdukController;
 use App\Http\Controllers\superadmin\SupplierController;
 use App\Http\Controllers\superadmin\DashboardController;
+use App\Http\Controllers\admin\DashboardControllers;
 use App\Http\Controllers\superadmin\ReturController;
 use App\Http\Controllers\superadmin\TransaksiKeluarController;
 use Illuminate\Support\Facades\Route;
@@ -47,7 +48,7 @@ Route::middleware(['auth', 'role:superadmin'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/dashboard', 'dashboard.admin.dashboard')->name('dashboard');
+    Route::get('/dashboard', [DashboardControllers::class, 'index'])->name('admin.dashboard');
     Route::view('/kategori', 'dashboard.admin.kategori')->name('kategori');
     Route::view('/retur', 'dashboard.admin.retur')->name('retur');
     Route::get('/barang_masuk', [BarangMasukController::class, 'index'])->name('admin.barang_masuk');

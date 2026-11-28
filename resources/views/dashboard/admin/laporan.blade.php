@@ -1,6 +1,11 @@
 @extends('layouts.app-admin')
 
 @section('content')
+    <style>
+        .sidebar_laporan {
+            background-color: oklch(92.8% 0.006 264.531);
+        }
+    </style>
     @php
         $rp = fn($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
         $angka = fn($v) => number_format((float) $v, 0, ',', '.');
@@ -9,7 +14,8 @@
     <div class="p-6">
         <div class="flex justify-between items-start md:items-center mb-5 flex-col md:flex-row gap-4">
             <div class="flex flex-col gap-3">
-                <h3 class="text-xl md:text-2xl capitalize md:items-center gap-6 font-medium uppercase">LAPORAN {{ $meta['nama'] }}
+                <h3 class="text-xl md:text-2xl capitalize md:items-center gap-6 font-medium uppercase">LAPORAN
+                    {{ $meta['nama'] }}
                 </h3>
                 <p class="text-gray-500 text-sm mt-1 flex items-center gap-1">
                     <i class="fas fa-calendar-alt text-indigo-400"></i>
@@ -214,5 +220,6 @@
                 </button>
             </div>
         </div>
+        @include('partials.logout.logout')
     </div>
 @endsection
