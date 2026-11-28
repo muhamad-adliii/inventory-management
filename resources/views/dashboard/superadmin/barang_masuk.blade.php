@@ -156,6 +156,8 @@
                         <dd id="detailPetugas">: -</dd>
                         <dt>Tanggal Transaksi</dt>
                         <dd id="detailTanggal">: -</dd>
+                        <!-- <dt>Bukti Invoice</dt>
+                        <dd id="detailFoto">: -</dd> -->
                     </dl>
 
                     <!-- detail barang -->
@@ -167,7 +169,7 @@
                                     <th class="px-4 py-3 text-left font-semibold">No</th>
                                     <th class="px-4 py-3 text-left font-semibold">Nama Barang</th>
                                     <th class="px-4 py-3 text-left font-semibold">Jumlah</th>
-                                    <th class="px-4 py-3 text-left font-semibold">Harga Satuan</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Harga Beli Satuan</th>
                                     <th class="px-4 py-3 text-left font-semibold">Total Harga</th>
                                 </tr>
                             </thead>
@@ -175,13 +177,20 @@
                                 <!-- Akan diisi oleh JS -->
                             </tbody>
                         </table>
+                        <div class="mt-6 border-t border-gray-200 pt-6">
+                            <h3 class="text-sm text-gray-800 mb-3">Bukti Invoice / Nota</h3>
+                            <div id="containerFoto" class="hidden">
+                                <img id="imgDetailFoto" src="" alt="Bukti Nota" class="w-full max-w-2xl rounded-lg border border-gray-300 shadow-sm object-contain">
+                            </div>
+                            <p id="textNoFoto" class="text-sm text-gray-500 italic">Tidak ada foto nota.</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div id="formSection" class="tab-section mt-8">
-            <form action="{{ route('barang_masuk.store') }}" method="POST" id="formTransaksi"
+            <form action="{{ route('barang_masuk.store') }}" method="POST" enctype="multipart/form-data" id="formTransaksi"
                 class="bg-white rounded-2xl shadow p-6">
                 @csrf
 
@@ -198,24 +207,28 @@
                         </select>
                     </div>
                     <div class="flex flex-col gap-2">
-                        <label for="no_invoice" class="text-l text-gray-600">No. Invoice (Opsional)</label>
+                        <label for="no_invoice" class="text-l text-gray-600">No. Invoice</label>
                         <input type="text" id="no_invoice" name="no_invoice" value="{{ old('no_invoice') }}" maxlength="50"
                             placeholder="Contoh: INV/2023/10/001"
                             class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="foto_invoice" class="text-l text-gray-600">Upload Foto Invoice/Nota</label>
+                        <input type="file" id="foto_invoice" name="foto_invoice" accept="image/*" required
+                            class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-800 file:px-3 file:py-1 file:text-white">
+                    </div>
                 </div>
 
                 <!-- BARIS INPUT PRODUK -->
-                <!-- BARIS INPUT PRODUK -->
                 <div class="grid grid-cols-2 md:grid-cols-12 gap-3 items-end mt-8">
-                    
                     <!-- Input Produk -->
                     <div class="col-span-2 md:col-span-5 flex flex-col gap-2">
                         <label for="inProduk" class="text-l text-gray-600">Produk</label>
                         <select id="inProduk" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">Pilih Produk</option>
                             @foreach ($produk ?? [] as $p)
-                                <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga }}">{{ $p->nama_produk }}</option>
+                                <!-- HAPUS data-harga="{{ $p->harga }}" -->
+                                <option value="{{ $p->id_produk }}">{{ $p->nama_produk }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -226,20 +239,20 @@
                         <input type="number" id="inQty" placeholder="Qty" min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
-                    <!-- Input Harga Satuan -->
+                    <!-- Input Harga Beli (Ubah Label & Hapus readonly) -->
                     <div class="col-span-1 md:col-span-3 flex flex-col gap-2">
-                        <label for="inHarga" class="text-l text-gray-600">Harga Satuan</label>
-                        <input type="number" id="inHarga" readonly placeholder="Harga Satuan" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <label for="inHarga" class="text-l text-gray-600">Harga Beli Satuan</label>
+                        <!-- HAPUS atribut readonly & ubah placeholder -->
+                        <input type="number" id="inHarga" placeholder="Harga Beli" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
-                    <!-- Tombol Tambahkan (dibungkus label invisible biar sejajar) -->
+                    <!-- Tombol Tambahkan -->
                     <div class="col-span-2 md:col-span-2 flex flex-col gap-2">
                         <label class="text-l text-gray-600 invisible">Aksi</label>
                         <button type="button" id="btnTambah" class="w-full bg-gray-900 hover:bg-gray-700 text-white rounded-full py-2.5 text-sm font-medium cursor-pointer transition-colors">
                             Tambahkan
                         </button>
                     </div>
-
                 </div>
                 <p id="pesanBaris" class="text-xs text-red-600 mt-2 hidden"></p>
 
@@ -251,7 +264,7 @@
                                 <th class="py-3 px-2 text-left">No</th>
                                 <th class="py-3 px-2 text-left">Produk</th>
                                 <th class="py-3 px-2 text-left">Qty</th>
-                                <th class="py-3 px-2 text-left">Harga Satuan</th>
+                                <th class="py-3 px-2 text-left">Harga Beli Satuan</th>
                                 <th class="py-3 px-2 text-left">Sub Total</th>
                                 <th class="py-3 px-2 text-left">Opsi</th>
                             </tr>

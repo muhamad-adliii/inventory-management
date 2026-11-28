@@ -133,53 +133,78 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     const btnDetails = document.querySelectorAll('.btn-detail');
     const detailTbody = document.getElementById('detailTbody');
-    
+
     btnDetails.forEach(btn => {
         btn.addEventListener('click', async function() {
             const idTransaksi = this.getAttribute('data-id');
             
-            // Tampilkan loading sementara
             document.getElementById('detailId').textContent = '#' + idTransaksi;
             if (detailTbody) {
                 detailTbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-500">Memuat data...</td></tr>`;
             }
 
             try {
-                // Fetch data dari API / Controller
-                // Pastikan route '/barang-masuk/{id}/detail' sudah dibuat di web.php
-                const response = await fetch(`/barang-masuk/${idTransaksi}/detail`);
+                // GUNAKAN ROUTE BLADE + HEADER AJAX
+                const response = await fetch(`/barang-masuk/${idTransaksi}/detail`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
                 if (!response.ok) throw new Error('Gagal mengambil data');
                 
+                // PASTIKAN VARIABELNYA "data"
                 const data = await response.json();
 
-                // Isi Info Transaksi
                 let totalKeseluruhan = 0;
                 let jumlahBarang = 0;
 
-                // Sesuaikan properti object di bawah ini dengan response JSON dari controller lo
                 const supplierName = data.supplier ? data.supplier.nama_supplier : '-';
                 const petugasName = data.akun ? (data.akun.nama_akun || data.akun.nama) : '-';
-                
+
                 document.getElementById('detailSupplier').textContent = ': ' + supplierName;
                 document.getElementById('detailPetugas').textContent = ': ' + petugasName;
-                
-                // Format tanggal
+
                 const tanggalFormat = new Date(data.tanggal).toLocaleDateString('id-ID', { 
                     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
                 });
                 document.getElementById('detailTanggal').textContent = ': ' + tanggalFormat;
 
-                // Isi Tabel Detail Barang
+                // PERBAIKAN: Gunakan "data", bukan "e"
+                // const fotoPath = data.foto_invoice_path ? `/storage/${data.foto_invoice_path}` : null;
+                // const detailFotoEl = document.getElementById('detailFoto');
+                // if (fotoPath) {
+                //     detailFotoEl.innerHTML = `: <a href="${fotoPath}" target="_blank" class="text-blue-600 underline">Lihat Nota</a>`;
+                // } else {
+                //     detailFotoEl.textContent = ': Tidak ada foto';
+                // }
+                // AMBIL ELEMEN GAMBAR
+                const containerFoto = document.getElementById('containerFoto');
+                const imgDetailFoto = document.getElementById('imgDetailFoto');
+                const textNoFoto = document.getElementById('textNoFoto');
+
+                if (data.foto_invoice_path) {
+                    // Set URL gambar
+                    imgDetailFoto.src = `/storage/${data.foto_invoice_path}`;
+                    // Tampilkan gambar, sembunyikan teks "Tidak ada foto"
+                    containerFoto.classList.remove('hidden');
+                    textNoFoto.classList.add('hidden');
+                } else {
+                    // Kalau gak ada foto, sembunyikan container gambar
+                    containerFoto.classList.add('hidden');
+                    textNoFoto.classList.remove('hidden');
+                    imgDetailFoto.src = '';
+                }
+
                 detailTbody.innerHTML = '';
-                
-                // Loop data detail_transaksi_masuk (sesuaikan nama relasi dengan yang di controller)
                 const detailArray = data.detail_transaksi_masuk || data.detailTransaksiMasuk || [];
-                
+
                 if(detailArray.length === 0) {
                     detailTbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-500">Tidak ada detail barang.</td></tr>`;
                 } else {
                     detailArray.forEach((item, index) => {
-                        totalKeseluruhan += parseFloat(item.sub_total);
+                        totalKeseluruhan += parseFloat(item.sub_total || 0);
                         jumlahBarang += item.jumlah_barang;
 
                         const tr = document.createElement('tr');
@@ -195,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 }
 
-                // Set total di info transaksi
+                // Isi Info Total & Jumlah
                 document.getElementById('detailJumlah').textContent = ': ' + jumlahBarang + ' pcs'; 
                 document.getElementById('detailTotal').textContent = ': Rp. ' + formatRupiah(totalKeseluruhan);
 

@@ -12,7 +12,7 @@ class TransaksiMasuk extends Model
     public $timestamps = false;
     protected $keyType = 'string';
 
-    protected $fillable = ['id_transaksi_masuk', 'tanggal', 'no_invoice', 'total_harga', 'id_supplier', 'id_akun'];
+    protected $fillable = ['id_transaksi_masuk', 'tanggal', 'no_invoice', 'foto_invoice_path', 'total_harga', 'id_supplier', 'id_akun'];
 
     protected function casts(): array
     {
