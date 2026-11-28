@@ -1,5 +1,5 @@
 <!-- sidebar -->
-<div class="px-3 mt-5">
+<div class="px-1 mt-5">
     <div class="flex items-center ">
         <img src="{{ asset('image/logo.png') }}" alt="Logo Stockly" class="w-24 h-16 object-contain">
 
