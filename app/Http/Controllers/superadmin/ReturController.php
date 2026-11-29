@@ -89,6 +89,15 @@ class ReturController extends Controller
                         ]);
                     }
                 }
+
+                AuditLogger::catat(
+                    'retur',
+                    'retur',
+                    $idRetur,
+                    null,
+                    "Retur {$idRetur} diajukan oleh " . auth()->user()->role
+                    . " untuk transaksi masuk {$validated['id_transaksi_masuk']}"
+                );
             });
 
             return redirect()->back()->with('success', 'Retur berhasil diajukan & stok telah dikoreksi');
@@ -147,60 +156,4 @@ class ReturController extends Controller
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
-
-    // public function store(Request $request)
-    // {
-    //     $validated = $request->validate([
-    //         'id_transaksi_masuk' => 'required|exists:transaksi_masuk,id_transaksi_masuk',
-    //         'alasan'             => 'required|string|max:255',
-    //         'dokumentasi'        => 'nullable|image|max:2048',
-    //         'id_produk'          => 'required|array|min:1',
-    //         'id_produk.*'        => 'required|exists:produk,id_produk',
-    //         'jumlah_retur'       => 'required|array|min:1',
-    //         'jumlah_retur.*'     => 'required|integer|min:1',
-    //     ]);
-
-    //     try {
-    //         DB::transaction(function () use ($request, $validated) {
-    //             // Upload Dokumentasi
-    //             $path = $request->hasFile('dokumentasi')
-    //                 ? $request->file('dokumentasi')->store('retur', 'public')
-    //                 : null;
-
-    //             // 1. Simpan Header Retur
-    //             $idRetur = IdGenerator::buat('retur', 'id_retur', 'RTR');
-    //             Retur::create([
-    //                 'id_retur'         => $idRetur,
-    //                 'tanggal'          => now(),
-    //                 'alasan'           => $validated['alasan'],
-    //                 'dokumentasi_path' => $path,
-    //                 'status_retur'     => 'pending', // default
-    //                 'id_akun'          => auth()->user()->id_akun,
-    //             ]);
-
-    //             // 2. Simpan Detail Retur & Kurangi Stok
-    //             foreach ($validated['id_produk'] as $index => $idProduk) {
-    //                 $qtyRetur = $validated['jumlah_retur'][$index];
-
-    //                 if ($qtyRetur > 0) {
-    //                     DetailRetur::create([
-    //                         'id_detail_retur'    => IdGenerator::buat('detail_retur', 'id_detail_retur', 'DTR'),
-    //                         'id_retur'           => $idRetur,
-    //                         'id_produk'          => $idProduk,
-    //                         'id_transaksi_masuk' => $validated['id_transaksi_masuk'],
-    //                         'jumlah_retur'       => $qtyRetur,
-    //                     ]);
-
-    //                     // KURANGI STOK (Karena barang keluar dari gudang kita)
-    //                     Produk::where('id_produk', $idProduk)->decrement('stok', $qtyRetur);
-    //                 }
-    //             }
-    //         });
-
-    //         return redirect()->back()->with('success', 'Retur berhasil diajukan & stok telah dikoreksi');
-
-    //     } catch (\Exception $e) {
-    //         return redirect()->back()->with('error', 'Gagal memproses retur: ' . $e->getMessage())->withInput();
-    //     }
-    // }
 }

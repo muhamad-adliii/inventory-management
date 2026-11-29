@@ -166,7 +166,8 @@
                             @forelse ($transaksiKeluar ?? [] as $item)
                                 <tr class="barisTK border-t border-gray-100 hover:bg-gray-50 transition-colors"
                                     data-id="{{ strtolower($item->id_transaksi_keluar) }}"
-                                    data-cust="{{ strtolower($item->customer->nama_customer ?? '') }}">
+                                    data-cust="{{ strtolower($item->customer->nama_customer ?? '') }}"
+                                    data-tgl="{{ \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') }}">
                                     <td class="px-4 py-4">{{ $loop->iteration }}</td>
                                     <td class="px-4 py-4">{{ $item->id_transaksi_keluar }}</td>
                                     <td class="px-4 py-4">{{ $item->detailTransaksiKeluar->sum('jumlah_barang') }}</td>
@@ -274,22 +275,31 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const inputSearch = document.getElementById('searchTK');
+            const tglAwal = document.getElementById('tanggal_awal');
+            const tglAkhir = document.getElementById('tanggal_akhir');
             const rows = document.querySelectorAll('.barisTK');
 
-            inputSearch.addEventListener('input', function () {
-                const keyword = this.value.toLowerCase().trim();
+            function filterTK() {
+                const keyword = inputSearch.value.toLowerCase().trim();
+                const awal = tglAwal.value;   // format YYYY-MM-DD
+                const akhir = tglAkhir.value;
 
                 rows.forEach(row => {
-                    const id = row.getAttribute('data-id');
-                    const customer = row.getAttribute('data-cust');
+                    const id = row.dataset.id;
+                    const cust = row.dataset.cust;
+                    const tgl = row.dataset.tgl;
 
-                    if (id.includes(keyword) || customer.includes(keyword)) {
-                        row.style.display = ''; // Tampilkan
-                    } else {
-                        row.style.display = 'none'; // Sembunyikan
-                    }
+                    const cocokKeyword = !keyword || id.includes(keyword) || cust.includes(keyword);
+                    const cocokAwal = !awal || tgl >= awal;
+                    const cocokAkhir = !akhir || tgl <= akhir;
+
+                    row.style.display = (cocokKeyword && cocokAwal && cocokAkhir) ? '' : 'none';
                 });
-            });
+            }
+
+            inputSearch.addEventListener('input', filterTK);
+            tglAwal.addEventListener('change', filterTK);
+            tglAkhir.addEventListener('change', filterTK);
         });
     </script>
 @endsection

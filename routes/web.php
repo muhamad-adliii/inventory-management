@@ -49,7 +49,7 @@ Route::middleware(['auth', 'role:superadmin'])->group(function () {
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardControllers::class, 'index'])->name('dashboard');
-    Route::get('/customer', [CustomerController::class, 'index'])->name('customer');
+    Route::resource('/customer', CustomerController::class)->except(['show']);
     Route::view('/kategori', 'dashboard.admin.kategori')->name('kategori');
     Route::view('/retur', 'dashboard.admin.retur')->name('retur');
     Route::get('/barang_masuk', [BarangMasukController::class, 'index'])->name('admin.barang_masuk');

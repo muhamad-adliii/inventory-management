@@ -100,7 +100,8 @@
                                 <tr class="barisTM border-t border-gray-100 hover:bg-gray-50 transition-colors"
                                     data-id="{{ strtolower($item->id_transaksi_masuk) }}"
                                     data-inv="{{ strtolower($item->no_invoice ?? '') }}"
-                                    data-sup="{{ strtolower($item->supplier->nama_supplier ?? '') }}">
+                                    data-sup="{{ strtolower($item->supplier->nama_supplier ?? '') }}"
+                                    data-tgl="{{ \Carbon\Carbon::parse($item->tanggal)->timezone('Asia/Jakarta')->format('Y-m-d') }}">
                                     <td class=" px-4 py-4">{{ $loop->iteration }}</td>
                                     <td class="px-4 py-4">{{ $item->id_transaksi_masuk }}</td>
                                     <td class="px-4 py-4">
@@ -165,7 +166,7 @@
                         <dt>Tanggal Transaksi</dt>
                         <dd id="detailTanggal">: -</dd>
                         <!-- <dt>Bukti Invoice</dt>
-                                                        <dd id="detailFoto">: -</dd> -->
+                                                                <dd id="detailFoto">: -</dd> -->
                     </dl>
 
                     <!-- detail barang -->
@@ -322,24 +323,36 @@
     <script src="{{ asset('js/transaksiMasuk.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('formFilter');
             const inputSearch = document.getElementById('searchTM');
+            const tglAwal = document.getElementById('tanggal_awal');
+            const tglAkhir = document.getElementById('tanggal_akhir');
             const rows = document.querySelectorAll('.barisTM');
 
-            inputSearch.addEventListener('input', function () {
-                const keyword = this.value.toLowerCase().trim();
+            function filter() {
+                const keyword = inputSearch.value.toLowerCase().trim();
+                const awal = tglAwal.value;
+                const akhir = tglAkhir.value;
 
                 rows.forEach(row => {
-                    const id = row.getAttribute('data-id');
-                    const invoice = row.getAttribute('data-inv');
-                    const supplier = row.getAttribute('data-sup');
+                    const cocokTeks = !keyword
+                        || row.dataset.id.includes(keyword)
+                        || row.dataset.inv.includes(keyword)
+                        || row.dataset.sup.includes(keyword);
 
-                    if (id.includes(keyword) || invoice.includes(keyword) || supplier.includes(keyword)) {
-                        row.style.display = ''; // Tampilkan
-                    } else {
-                        row.style.display = 'none'; // Sembunyikan
-                    }
+                    const tgl = row.dataset.tgl; // format Y-m-d, aman dibandingkan sebagai teks
+                    const cocokTgl = (!awal || tgl >= awal) && (!akhir || tgl <= akhir);
+
+                    row.style.display = (cocokTeks && cocokTgl) ? '' : 'none';
                 });
-            });
+            }
+
+            inputSearch.addEventListener('input', filter);
+            tglAwal.addEventListener('change', filter);
+            tglAkhir.addEventListener('change', filter);
+
+            // tombol cari: jangan reload halaman
+            form.addEventListener('submit', e => { e.preventDefault(); filter(); });
         });
     </script>
 @endsection

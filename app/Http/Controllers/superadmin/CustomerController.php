@@ -12,9 +12,7 @@ class CustomerController extends Controller
 {
     public function index()
     {
-        $customer = Customer::orderBy('id_customer', 'asc')
-            ->paginate(10)
-            ->withQueryString();
+        $customer = Customer::withCount('transaksiKeluar')->orderBy('id_customer', 'asc')->paginate(10)->withQueryString();
 
         $view = auth()->user()->role === 'admin'
             ? 'dashboard.admin.customer'
@@ -58,7 +56,12 @@ class CustomerController extends Controller
 
     public function destroy(string $id)
     {
-        $customer = Customer::findOrFail($id);
+        $customer = Customer::withCount('transaksiKeluar')->findOrFail($id);
+
+        if ($customer->transaksi_keluar_count > 0) {
+            return redirect()->back()->with('error', 'Customer sudah memiliki transaksi, tidak dapat dihapus');
+        }
+
         $customer->delete();
 
         return redirect()->back()->with('success', 'Customer berhasil dihapus');

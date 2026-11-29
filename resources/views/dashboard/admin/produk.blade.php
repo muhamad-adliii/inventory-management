@@ -19,6 +19,16 @@
                     <span class="text-gray-500">total: <span class="text-black">{{ $produk->count() }}</span></span>
                 </div>
             </div>
+            <!-- <div>
+                <button data-modal-target="tambahBarangModal"
+                    class="py-2 bg-[#5d5de7] w-full font-medium cursor-pointer hover:bg-[#4040e8] flex gap-2 text-[#ffffff] capitalize rounded-lg md:w-auto justify-center px-6 text-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="size-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Tambah Produk
+                </button>
+            </div> -->
         </div>
         <!-- pagination & search -->
         <div class="mt-10">
@@ -30,23 +40,49 @@
                             <h2 class="text-base font-semibold text-gray-800">Tabel Produk</h2>
                         </div>
                         <div class="relative">
-                            <input type="text" placeholder="Search"
-                                class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
-                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                    stroke="currentColor" class="w-4 h-4 text-gray-400">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                                </svg>
+                            <!-- <input type="text" placeholder="Search"
+                                    class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                        stroke="currentColor" class="w-4 h-4 text-gray-400">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                    </svg>
+                                </div> -->
+                            <div class="flex flex-col md:flex-row gap-3 items-center">
+                                <!-- Dropdown Kategori Baru -->
+                                <select id="filterKategori"
+                                    class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-48">
+                                    <option value="">Semua Kategori</option>
+                                    <!-- Mengambil data kategori dari view/controller -->
+                                    @foreach ($kategori as $kat)
+                                        <option value="{{ strtolower($kat->nama_kategori) }}">{{ $kat->nama_kategori }}</option>
+                                    @endforeach
+                                </select>
+
+                                <!-- Input Search yang udah ada ID -->
+                                <div class="relative w-full md:w-64">
+                                    <input type="text" id="searchProduk" placeholder="Search"
+                                        class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full">
+                                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                        </svg>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                     <!-- Table 1 -->
                     <div class="overflow-x-auto">
+                        <!-- Container Grid: 1 kolom di HP, 2 di Tablet, 3 di Desktop -->
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4">
                             @foreach ($produk as $item)
-                                <div
-                                    class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative hover:shadow-lg transition-shadow duration-300">
+                                <div class="card-produk bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden relative hover:shadow-lg transition-shadow duration-300"
+                                    data-nama="{{ strtolower($item->nama_produk) }}"
+                                    data-kategori="{{ strtolower($item->kategori->nama_kategori ?? '') }}">
 
                                     <!-- Bagian Gambar & Badge Kategori -->
                                     <div class="relative h-48 bg-gray-100 flex items-center justify-center">
@@ -74,6 +110,8 @@
                                                 </h3>
                                                 <p class="text-xs text-gray-500">ID: {{ $item->id_produk }}</p>
                                             </div>
+
+                                            <!-- Tombol Titik 3 & Dropdown -->
                                         </div>
 
                                         <!-- Deskripsi Singkat -->
@@ -140,11 +178,42 @@
                                     });
                                 }
                             });
+                            document.addEventListener('DOMContentLoaded', function () {
+                                const inputSearch = document.getElementById('searchProduk');
+                                const filterKategori = document.getElementById('filterKategori');
+                                const cards = document.querySelectorAll('.card-produk');
+
+                                function filterProduk() {
+                                    const keyword = inputSearch.value.toLowerCase();
+                                    const kategori = filterKategori.value.toLowerCase();
+
+                                    cards.forEach(card => {
+                                        const nama = card.getAttribute('data-nama');
+                                        const kat = card.getAttribute('data-kategori');
+
+                                        // Cek apakah cocok dengan search DAN kategori
+                                        const cocokNama = nama.includes(keyword);
+                                        const cocokKategori = kategori === "" || kat === kategori;
+
+                                        if (cocokNama && cocokKategori) {
+                                            card.style.display = 'block'; // Tampilkan
+                                        } else {
+                                            card.style.display = 'none'; // Sembunyikan
+                                        }
+                                    });
+                                }
+
+                                // Jalankan filter setiap kali ngetik atau ganti kategori
+                                inputSearch.addEventListener('input', filterProduk);
+                                filterKategori.addEventListener('change', filterProduk);
+                            });
                         </script>
                     </div>
                 </div>
             </div>
         </div>
+        <!-- pop up tambah -->
+        @include('partials.produk.tambah')
         @include('partials.logout.logout')
     </div>
 @endsection

@@ -127,7 +127,29 @@
         <!-- TABEL LIST TRANSAKSI -->
         <div id="listSection" class="tab-section hidden mt-6">
             <div class="bg-white rounded-lg shadow-lg overflow-hidden p-6">
-                <div class="overflow-x-auto">
+                <div class="flex flex-wrap gap-4 flex-1">
+                    <!-- Filter Supplier -->
+                    <div class="flex flex-col gap-2">
+                        <label for="supplier" class="text-sm text-gray-500">Cari Berdasarkan (Id/Customer)</label>
+                        <input type="text" id="searchTK" name="supplier" placeholder="Search..." placeholder="Nama Pengirim"
+                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Filter Tanggal Awal -->
+                    <div class="flex flex-col gap-2">
+                        <label for="tanggal_awal" class="text-sm text-gray-500">Tanggal Awal</label>
+                        <input type="date" id="tanggal_awal" name="tanggal_awal" value="{{ request('tanggal_awal') }}"
+                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Filter Tanggal Akhir -->
+                    <div class="flex flex-col gap-2">
+                        <label for="tanggal_akhir" class="text-sm text-gray-500">Tanggal Akhir</label>
+                        <input type="date" id="tanggal_akhir" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}"
+                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="overflow-x-auto mt-8">
                     <table class="min-w-250 md:min-w-full">
                         <thead>
                             <tr class="text-xs uppercase tracking-wider text-gray-800">
@@ -142,13 +164,16 @@
                         </thead>
                         <tbody class="text-sm text-gray-900">
                             @forelse ($transaksiKeluar ?? [] as $item)
-                                <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
+                                <tr class="barisTK border-t border-gray-100 hover:bg-gray-50 transition-colors"
+                                    data-id="{{ strtolower($item->id_transaksi_keluar) }}"
+                                    data-cust="{{ strtolower($item->customer->nama_customer ?? '') }}"
+                                    data-tgl="{{ \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') }}">
                                     <td class="px-4 py-4">{{ $loop->iteration }}</td>
                                     <td class="px-4 py-4">{{ $item->id_transaksi_keluar }}</td>
                                     <td class="px-4 py-4">{{ $item->detailTransaksiKeluar->sum('jumlah_barang') }}</td>
                                     <td class="px-4 py-4">Rp. {{ number_format($item->total_harga, 0, ',', '.') }}</td>
                                     <td class="px-4 py-4">{{ $item->customer->nama_customer ?? '-' }}</td>
-                                    <td class="px-4 py-4">{{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
+                                    <td class="px-4 py-4">{{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y H:i') }}</td>
                                     <td class="px-4 py-4 text-center">
                                         <button type="button" data-id="{{ $item->id_transaksi_keluar }}"
                                             data-tab="detailSection"
@@ -247,4 +272,34 @@
     </div>
 
     <script src="{{ asset('js/transaksiKeluar.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputSearch = document.getElementById('searchTK');
+            const tglAwal = document.getElementById('tanggal_awal');
+            const tglAkhir = document.getElementById('tanggal_akhir');
+            const rows = document.querySelectorAll('.barisTK');
+
+            function filterTK() {
+                const keyword = inputSearch.value.toLowerCase().trim();
+                const awal = tglAwal.value;   // format YYYY-MM-DD
+                const akhir = tglAkhir.value;
+
+                rows.forEach(row => {
+                    const id = row.dataset.id;
+                    const cust = row.dataset.cust;
+                    const tgl = row.dataset.tgl;
+
+                    const cocokKeyword = !keyword || id.includes(keyword) || cust.includes(keyword);
+                    const cocokAwal = !awal || tgl >= awal;
+                    const cocokAkhir = !akhir || tgl <= akhir;
+
+                    row.style.display = (cocokKeyword && cocokAwal && cocokAkhir) ? '' : 'none';
+                });
+            }
+
+            inputSearch.addEventListener('input', filterTK);
+            tglAwal.addEventListener('change', filterTK);
+            tglAkhir.addEventListener('change', filterTK);
+        });
+    </script>
 @endsection

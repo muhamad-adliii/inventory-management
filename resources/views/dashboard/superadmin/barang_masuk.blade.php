@@ -35,13 +35,13 @@
         <div id="listSection" class="tab-section hidden mt-8">
             <div class="bg-white rounded-lg shadow-lg overflow-hidden p-6">
                 <!-- FILTER -->
-                <!-- FILTER -->
                 <form id="formFilter" class="flex flex-wrap justify-between items-end gap-6">
                     <div class="flex flex-wrap gap-4 flex-1">
                         <!-- Filter Supplier -->
                         <div class="flex flex-col gap-2">
-                            <label for="supplier" class="text-sm text-gray-500">Pengirim (Supplier)</label>
-                            <input type="text" id="supplier" name="supplier" value="{{ request('supplier') }}"
+                            <label for="supplier" class="text-sm text-gray-500">Cari Berdasarkan (Id/No
+                                Inv/Supplier)</label>
+                            <input type="text" id="searchTM" name="supplier" placeholder="Search..."
                                 placeholder="Nama Pengirim"
                                 class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
@@ -95,7 +95,11 @@
                         </thead>
                         <tbody class="text-sm text-gray-900">
                             @forelse ($barangMasuk as $item)
-                                <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
+                                <tr class="barisTM border-t border-gray-100 hover:bg-gray-50 transition-colors"
+                                    data-id="{{ strtolower($item->id_transaksi_masuk) }}"
+                                    data-inv="{{ strtolower($item->no_invoice ?? '') }}"
+                                    data-sup="{{ strtolower($item->supplier->nama_supplier ?? '') }}"
+                                    data-tgl="{{ \Carbon\Carbon::parse($item->tanggal)->timezone('Asia/Jakarta')->format('Y-m-d') }}">
                                     <td class="px-4 py-4">{{ $loop->iteration }}</td>
                                     <td class="px-4 py-4">{{ $item->id_transaksi_masuk }}</td>
                                     <td class="px-4 py-4">
@@ -110,6 +114,7 @@
                                     <td class="px-4 py-4">
                                         {{ \Carbon\Carbon::parse($item->tanggal)->timezone('Asia/Jakarta')->format('d-m-Y H:i') }}
                                     </td>
+                                    <td class="px-4 py-4">{{ $item->no_invoice }}</td>
                                     <td class="px-4 py-4 text-center">
                                         <button type="button" data-id="{{ $item->id_transaksi_masuk }}" data-tab="detailSection"
                                             class="btn-detail px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
@@ -157,7 +162,7 @@
                         <dt>Tanggal Transaksi</dt>
                         <dd id="detailTanggal">: -</dd>
                         <!-- <dt>Bukti Invoice</dt>
-                                <dd id="detailFoto">: -</dd> -->
+                                            <dd id="detailFoto">: -</dd> -->
                     </dl>
 
                     <!-- detail barang -->
@@ -312,76 +317,36 @@
     <script src="{{ asset('js/transaksiMasuk.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const formFilter = document.getElementById('formFilter');
-            const btnReset = document.getElementById('btnResetFilter');
-            const tbody = document.querySelector('#listSection tbody');
+            const form = document.getElementById('formFilter');
+            const inputSearch = document.getElementById('searchTM');
+            const tglAwal = document.getElementById('tanggal_awal');
+            const tglAkhir = document.getElementById('tanggal_akhir');
+            const rows = document.querySelectorAll('.barisTM');
 
-            // Fungsi Fetch Data
-            async function fetchData() {
-                const supplier = document.getElementById('supplier').value;
-                const tglAwal = document.getElementById('tanggal_awal').value;
-                const tglAkhir = document.getElementById('tanggal_akhir').value;
+            function filter() {
+                const keyword = inputSearch.value.toLowerCase().trim();
+                const awal = tglAwal.value;
+                const akhir = tglAkhir.value;
 
-                // Tampilkan loading di tabel (opsional)
-                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-gray-500">Memuat data...</td></tr>`;
+                rows.forEach(row => {
+                    const cocokTeks = !keyword
+                        || row.dataset.id.includes(keyword)
+                        || row.dataset.inv.includes(keyword)
+                        || row.dataset.sup.includes(keyword);
 
-                // Bikin URL parameter
-                const params = new URLSearchParams({
-                    supplier: supplier,
-                    tanggal_awal: tglAwal,
-                    tanggal_akhir: tglAkhir
+                    const tgl = row.dataset.tgl; // format Y-m-d, aman dibandingkan sebagai teks
+                    const cocokTgl = (!awal || tgl >= awal) && (!akhir || tgl <= akhir);
+
+                    row.style.display = (cocokTeks && cocokTgl) ? '' : 'none';
                 });
-
-                try {
-                    // Tembak ke URL dengan parameter
-                    const response = await fetch(`{{ route('superadmin.barang_masuk') }}?${params.toString()}`, {
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    });
-
-                    const html = await response.text();
-
-                    // Parsing HTML response untuk ngambil isi tbody doang
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(html, 'text/html');
-                    const newTbody = doc.querySelector('#listSection tbody').innerHTML;
-
-                    // Timpa tabel lama dengan yang baru
-                    tbody.innerHTML = newTbody;
-
-                    // Bind ulang event listener ke tombol detail yang baru
-                    bindDetailButtons();
-
-                } catch (error) {
-                    console.error(error);
-                    tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-red-500">Gagal mengambil data.</td></tr>`;
-                }
             }
 
-            // Event saat tombol cari diklik
-            formFilter.addEventListener('submit', function (e) {
-                e.preventDefault(); // Mencegah reload halaman
-                fetchData();
-            });
+            inputSearch.addEventListener('input', filter);
+            tglAwal.addEventListener('change', filter);
+            tglAkhir.addEventListener('change', filter);
 
-            // Event saat input tanggal diganti (Auto filter)
-            document.getElementById('tanggal_awal').addEventListener('change', fetchData);
-            document.getElementById('tanggal_akhir').addEventListener('change', fetchData);
-
-            // Event tombol reset
-            btnReset.addEventListener('click', function () {
-                document.getElementById('supplier').value = '';
-                document.getElementById('tanggal_awal').value = '';
-                document.getElementById('tanggal_akhir').value = '';
-                fetchData();
-            });
-
-            // (Opsional) Bikin tombol detail tetep jalan setelah filter
-            function bindDetailButtons() {
-                // Kalau fungsi detail lo ada di file terpisah, panggil ulang inisialisasinya di sini
-                // Kalau fungsi detail lo pake onclick inline, abaikan ini.
-            }
+            // tombol cari: jangan reload halaman
+            form.addEventListener('submit', e => { e.preventDefault(); filter(); });
         });
     </script>
 @endsection
