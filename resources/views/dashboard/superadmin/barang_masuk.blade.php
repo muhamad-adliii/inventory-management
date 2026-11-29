@@ -108,7 +108,7 @@
                                     </td>
                                     <td class="px-4 py-4">{{ $item->supplier->nama_supplier ?? '-' }}</td>
                                     <td class="px-4 py-4">
-                                        {{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}
+                                        {{ \Carbon\Carbon::parse($item->tanggal)->timezone('Asia/Jakarta')->format('d-m-Y H:i') }}
                                     </td>
                                     <td class="px-4 py-4 text-center">
                                         <button type="button" data-id="{{ $item->id_transaksi_masuk }}" data-tab="detailSection"
@@ -157,7 +157,7 @@
                         <dt>Tanggal Transaksi</dt>
                         <dd id="detailTanggal">: -</dd>
                         <!-- <dt>Bukti Invoice</dt>
-                            <dd id="detailFoto">: -</dd> -->
+                                <dd id="detailFoto">: -</dd> -->
                     </dl>
 
                     <!-- detail barang -->

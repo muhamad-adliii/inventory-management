@@ -16,13 +16,13 @@
             @csrf
 
             <div class="flex flex-col gap-2">
-                <label for="nama_produk" class="text-base">Nama Produk :</label>
+                <label for="nama_produk" class="text-base">Nama Produk:</label>
                 <input type="text" id="nama_produk" name="nama_produk" value="{{ old('nama_produk') }}" required
                     maxlength="100" class="w-full border rounded-xl px-4 py-2">
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="id_kategori" class="text-base">Kategori :</label>
+                <label for="id_kategori" class="text-base">Kategori:</label>
                 <select id="id_kategori" name="id_kategori" required class="w-full border rounded-xl px-4 py-2">
                     <option value="">-- Pilih Kategori --</option>
                     @foreach ($kategori as $k)
@@ -34,7 +34,7 @@
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="id_supplier" class="text-base">Supplier :</label>
+                <label for="id_supplier" class="text-base">Supplier:</label>
                 <select id="id_supplier" name="id_supplier" required class="w-full border rounded-xl px-4 py-2">
                     <option value="">-- Pilih Supplier --</option>
                     @foreach ($supplier as $s)
@@ -46,19 +46,19 @@
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="harga" class="text-base">Harga :</label>
+                <label for="harga" class="text-base">Harga Jual:</label>
                 <input type="number" id="harga" name="harga" value="{{ old('harga') }}" min="0" required
                     class="w-full border rounded-xl px-4 py-2">
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div class="flex flex-col gap-2">
-                    <label for="stok" class="text-base">Stok :</label>
+                    <label for="stok" class="text-base">Stok:</label>
                     <input type="number" id="stok" name="stok" value="{{ old('stok', 0) }}" min="0" required
                         class="w-full border rounded-xl px-4 py-2">
                 </div>
                 <div class="flex flex-col gap-2">
-                    <label class="text-base">Satuan :</label>
+                    <label class="text-base">Satuan:</label>
                     <select name="satuan" required class="w-full border rounded-xl px-4 py-2">
                         @foreach (['pcs', 'unit', 'karton', 'dos', 'box', 'lusin', 'kodi', 'rim', 'set', 'pak', 'bal', 'ikat', 'kg', 'gram', 'ton', 'liter', 'mililiter', 'galon', 'jerigen', 'meter', 'centimeter', 'roll', 'yard', 'sak', 'karung', 'pallet', 'container', 'slop', 'bungkus'] as $sat)
                             <option value="{{ $sat }}" @selected($item->satuan === $sat)>{{ ucfirst($sat) }}</option>
@@ -79,25 +79,25 @@
                 </div> -->
             </div>
             <div class="flex flex-col gap-2">
-                <label for="stok_minimum" class="text-base">Stok Minimum :</label>
+                <label for="stok_minimum" class="text-base">Stok Minimum:</label>
                 <input type="number" id="stok_minimum" name="stok_minimum" value="{{ old('stok_minimum', 5) }}" min="0" required
                     class="w-full border rounded-xl px-4 py-2">
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="lokasi_rak" class="text-base">Lokasi Rak :</label>
+                <label for="lokasi_rak" class="text-base">Lokasi Rak:</label>
                 <input type="text" id="lokasi_rak" name="lokasi_rak" value="{{ old('lokasi_rak') }}" maxlength="50"
                     class="w-full border rounded-xl px-4 py-2">
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="deskripsi" class="text-base">Deskripsi :</label>
+                <label for="deskripsi" class="text-base">Deskripsi:</label>
                 <textarea id="deskripsi" name="deskripsi" rows="3"
                     class="w-full border rounded-xl px-4 py-2">{{ old('deskripsi') }}</textarea>
             </div>
 
             <div class="flex flex-col gap-2">
-                <label for="gambar" class="text-base">Gambar :</label>
+                <label for="gambar" class="text-base">Gambar:</label>
                 <input type="file" id="gambar" name="gambar" accept="image/png,image/jpeg,image/webp"
                     class="w-full border rounded-xl px-4 py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-800 file:px-3 file:py-1 file:text-white">
                 <span class="text-xs text-gray-500">Opsional. JPG, PNG, atau WEBP, maksimal 2 MB.</span>

@@ -1,13 +1,14 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const btnTambah = document.getElementById('btnTambah');
-    const inProduk  = document.getElementById('inProduk');
-    const inQty     = document.getElementById('inQty');
-    const inHarga   = document.getElementById('inHarga');
-    const bodyItem  = document.getElementById('bodyItem');
-    const grandTotalTxt = document.getElementById('grandTotal');
-    const hiddenInputs  = document.getElementById('hiddenInputs');
-    const pesanBaris    = document.getElementById('pesanBaris');
-    
+document.addEventListener("DOMContentLoaded", function () {
+    const btnTambah = document.getElementById("btnTambah");
+    const inProduk = document.getElementById("inProduk");
+    const selSupplier = document.getElementById("id_supplier");
+    const inQty = document.getElementById("inQty");
+    const inHarga = document.getElementById("inHarga");
+    const bodyItem = document.getElementById("bodyItem");
+    const grandTotalTxt = document.getElementById("grandTotal");
+    const hiddenInputs = document.getElementById("hiddenInputs");
+    const pesanBaris = document.getElementById("pesanBaris");
+
     const tombol = document.querySelectorAll("[data-tab]");
     const halaman = document.querySelectorAll(".tab-section");
 
@@ -16,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const tujuan = btn.dataset.tab;
 
             halaman.forEach((h) =>
-                h.classList.toggle("hidden", h.id !== tujuan)
+                h.classList.toggle("hidden", h.id !== tujuan),
             );
 
             document.querySelectorAll(".border-b-2[data-tab]").forEach((t) => {
@@ -34,64 +35,84 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     let items = []; // Array untuk menyimpan data sementara
 
-    inProduk.addEventListener('change', function() {
+    if (selSupplier) {
+        selSupplier.addEventListener("change", function () {
+            inProduk.value = "";
+            inHarga.value = "";
+
+            [...inProduk.options].forEach((o) => {
+                if (!o.value) return; // lewati "Pilih Produk"
+                const cocok = o.dataset.supplier === selSupplier.value;
+                o.hidden = !cocok;
+                o.disabled = !cocok;
+            });
+
+            items = []; // keranjang dikosongkan supaya tidak tercampur supplier lain
+            renderTable();
+        });
+    }
+
+    inProduk.addEventListener("change", function () {
         const selectedOption = this.options[this.selectedIndex];
-        const hargaDariDb = selectedOption.getAttribute('data-harga');
+        const hargaDariDb = selectedOption.getAttribute("data-harga");
 
         if (hargaDariDb) {
             inHarga.value = parseFloat(hargaDariDb);
         } else {
-            inHarga.value = '';
+            inHarga.value = "";
         }
-        
+
         if (this.value) {
-            inQty.focus(); 
+            inQty.focus();
         }
     });
 
-    btnTambah.addEventListener('click', function () {
+    btnTambah.addEventListener("click", function () {
         const produkId = inProduk.value;
         const produkText = inProduk.options[inProduk.selectedIndex].text;
         const qty = parseInt(inQty.value);
         const harga = parseFloat(inHarga.value);
 
         if (!produkId || !qty || qty < 1 || isNaN(harga) || harga < 0) {
-            pesanBaris.textContent = "Mohon lengkapi data produk, qty (min 1), dan harga dengan benar.";
-            pesanBaris.classList.remove('hidden');
+            pesanBaris.textContent =
+                "Mohon lengkapi data produk, qty (min 1), dan harga dengan benar.";
+            pesanBaris.classList.remove("hidden");
             return;
         }
 
-        pesanBaris.classList.add('hidden');
+        pesanBaris.classList.add("hidden");
 
-        const existingIndex = items.findIndex(item => item.id_produk === produkId);
+        const existingIndex = items.findIndex(
+            (item) => item.id_produk === produkId,
+        );
         if (existingIndex !== -1) {
             items[existingIndex].qty += qty;
-            items[existingIndex].harga = harga; 
+            items[existingIndex].harga = harga;
         } else {
             items.push({
                 id_produk: produkId,
                 nama_produk: produkText,
                 qty: qty,
-                harga: harga
+                harga: harga,
             });
         }
 
         // Reset input form baris
-        inProduk.value = '';
-        inQty.value = '';
-        inHarga.value = '';
+        inProduk.value = "";
+        inQty.value = "";
+        inHarga.value = "";
 
         renderTable();
     });
 
     function renderTable() {
-        bodyItem.innerHTML = '';
-        hiddenInputs.innerHTML = '';
+        bodyItem.innerHTML = "";
+        hiddenInputs.innerHTML = "";
         let grandTotal = 0;
 
         if (items.length === 0) {
             bodyItem.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-500 border-b border-gray-100">Tidak ada data produk</td></tr>`;
-            grandTotalTxt.textContent = 'Rp. 0';
+            grandTotalTxt.textContent = "Rp. 0";
             return;
         }
 
@@ -99,7 +120,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const subtotal = item.qty * item.harga;
             grandTotal += subtotal;
 
-            const tr = document.createElement('tr');
+            const tr = document.createElement("tr");
             tr.className = "border-b border-gray-100";
             tr.innerHTML = `
                 <td class="py-3 px-2">${index + 1}</td>
@@ -120,10 +141,10 @@ document.addEventListener('DOMContentLoaded', function () {
             `;
         });
 
-        grandTotalTxt.textContent = 'Rp. ' + formatRupiah(grandTotal);
+        grandTotalTxt.textContent = "Rp. " + formatRupiah(grandTotal);
     }
 
-    window.hapusItem = function(index) {
+    window.hapusItem = function (index) {
         items.splice(index, 1);
         renderTable();
     };
@@ -131,45 +152,65 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     // 3. FITUR DETAIL TRANSAKSI (AJAX FETCH)
     // ==========================================
-    const btnDetails = document.querySelectorAll('.btn-detail');
-    const detailTbody = document.getElementById('detailTbody');
+    const btnDetails = document.querySelectorAll(".btn-detail");
+    const detailTbody = document.getElementById("detailTbody");
 
-    btnDetails.forEach(btn => {
-        btn.addEventListener('click', async function() {
-            const idTransaksi = this.getAttribute('data-id');
-            
-            document.getElementById('detailId').textContent = '#' + idTransaksi;
+    btnDetails.forEach((btn) => {
+        btn.addEventListener("click", async function () {
+            const idTransaksi = this.getAttribute("data-id");
+
+            document.getElementById("detailId").textContent = "#" + idTransaksi;
             if (detailTbody) {
                 detailTbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-500">Memuat data...</td></tr>`;
             }
 
             try {
                 // GUNAKAN ROUTE BLADE + HEADER AJAX
-                const response = await fetch(`/barang-masuk/${idTransaksi}/detail`, {
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await fetch(
+                    `/barang-masuk/${idTransaksi}/detail`,
+                    {
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            Accept: "application/json",
+                        },
+                    },
+                );
 
-                if (!response.ok) throw new Error('Gagal mengambil data');
-                
+                if (!response.ok) throw new Error("Gagal mengambil data");
+
                 // PASTIKAN VARIABELNYA "data"
                 const data = await response.json();
 
                 let totalKeseluruhan = 0;
                 let jumlahBarang = 0;
 
-                const supplierName = data.supplier ? data.supplier.nama_supplier : '-';
-                const petugasName = data.akun ? (data.akun.nama_akun || data.akun.nama) : '-';
+                const supplierName = data.supplier
+                    ? data.supplier.nama_supplier
+                    : "-";
+                const petugasName = data.akun
+                    ? data.akun.nama_akun || data.akun.nama
+                    : "-";
 
-                document.getElementById('detailSupplier').textContent = ': ' + supplierName;
-                document.getElementById('detailPetugas').textContent = ': ' + petugasName;
+                document.getElementById("detailSupplier").textContent =
+                    ": " + supplierName;
+                document.getElementById("detailPetugas").textContent =
+                    ": " + petugasName;
 
-                const tanggalFormat = new Date(data.tanggal).toLocaleDateString('id-ID', { 
-                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                const d = new Date(data.tanggal);
+                const tgl = d.toLocaleDateString("id-ID", {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    timeZone: "Asia/Jakarta",
                 });
-                document.getElementById('detailTanggal').textContent = ': ' + tanggalFormat;
+                const jam = d.toLocaleTimeString("en-GB", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: "Asia/Jakarta",
+                });
+                document.getElementById("detailTanggal").textContent =
+                    ": " + tgl + " " + jam;
 
                 // PERBAIKAN: Gunakan "data", bukan "e"
                 // const fotoPath = data.foto_invoice_path ? `/storage/${data.foto_invoice_path}` : null;
@@ -180,39 +221,42 @@ document.addEventListener('DOMContentLoaded', function () {
                 //     detailFotoEl.textContent = ': Tidak ada foto';
                 // }
                 // AMBIL ELEMEN GAMBAR
-                const containerFoto = document.getElementById('containerFoto');
-                const imgDetailFoto = document.getElementById('imgDetailFoto');
-                const textNoFoto = document.getElementById('textNoFoto');
+                const containerFoto = document.getElementById("containerFoto");
+                const imgDetailFoto = document.getElementById("imgDetailFoto");
+                const textNoFoto = document.getElementById("textNoFoto");
 
                 if (data.foto_invoice_path) {
                     // Set URL gambar
                     imgDetailFoto.src = `/storage/${data.foto_invoice_path}`;
                     // Tampilkan gambar, sembunyikan teks "Tidak ada foto"
-                    containerFoto.classList.remove('hidden');
-                    textNoFoto.classList.add('hidden');
+                    containerFoto.classList.remove("hidden");
+                    textNoFoto.classList.add("hidden");
                 } else {
                     // Kalau gak ada foto, sembunyikan container gambar
-                    containerFoto.classList.add('hidden');
-                    textNoFoto.classList.remove('hidden');
-                    imgDetailFoto.src = '';
+                    containerFoto.classList.add("hidden");
+                    textNoFoto.classList.remove("hidden");
+                    imgDetailFoto.src = "";
                 }
 
-                detailTbody.innerHTML = '';
-                const detailArray = data.detail_transaksi_masuk || data.detailTransaksiMasuk || [];
+                detailTbody.innerHTML = "";
+                const detailArray =
+                    data.detail_transaksi_masuk ||
+                    data.detailTransaksiMasuk ||
+                    [];
 
-                if(detailArray.length === 0) {
+                if (detailArray.length === 0) {
                     detailTbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-500">Tidak ada detail barang.</td></tr>`;
                 } else {
                     detailArray.forEach((item, index) => {
                         totalKeseluruhan += parseFloat(item.sub_total || 0);
                         jumlahBarang += item.jumlah_barang;
 
-                        const tr = document.createElement('tr');
-                        tr.className = 'border-b border-gray-100';
+                        const tr = document.createElement("tr");
+                        tr.className = "border-b border-gray-100";
                         tr.innerHTML = `
                             <td class="px-4 py-4">${index + 1}</td>
-                            <td class="px-4 py-4">${item.produk ? item.produk.nama_produk : 'Produk dihapus'}</td>
-                            <td class="px-4 py-4">${item.jumlah_barang} ${item.produk ? item.produk.satuan : ''}</td>
+                            <td class="px-4 py-4">${item.produk ? item.produk.nama_produk : "Produk dihapus"}</td>
+                            <td class="px-4 py-4">${item.jumlah_barang} ${item.produk ? item.produk.satuan : ""}</td>
                             <td class="px-4 py-4">Rp. ${formatRupiah(item.harga_beli)}</td>
                             <td class="px-4 py-4">Rp. ${formatRupiah(item.sub_total)}</td>
                         `;
@@ -221,9 +265,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 // Isi Info Total & Jumlah
-                document.getElementById('detailJumlah').textContent = ': ' + jumlahBarang + ' pcs'; 
-                document.getElementById('detailTotal').textContent = ': Rp. ' + formatRupiah(totalKeseluruhan);
-
+                document.getElementById("detailJumlah").textContent =
+                    ": " + jumlahBarang + " pcs";
+                document.getElementById("detailTotal").textContent =
+                    ": Rp. " + formatRupiah(totalKeseluruhan);
             } catch (error) {
                 console.error(error);
                 if (detailTbody) {
@@ -235,10 +280,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Utility Format Rupiah
     function formatRupiah(angka) {
-        return new Intl.NumberFormat('id-ID').format(angka);
+        return new Intl.NumberFormat("id-ID").format(angka);
     }
 });
-
 
 // document.addEventListener('DOMContentLoaded', function () {
 //     const btnTambah = document.getElementById('btnTambah');
@@ -251,8 +295,6 @@ document.addEventListener('DOMContentLoaded', function () {
 //     const pesanBaris    = document.getElementById('pesanBaris');
 //     const tombol = document.querySelectorAll("[data-tab]");
 //     const halaman = document.querySelectorAll(".tab-section");
-
-
 
 //     tombol.forEach((btn) => {
 //         btn.addEventListener("click", () => {
@@ -320,10 +362,10 @@ document.addEventListener('DOMContentLoaded', function () {
 //            } else {
 //                inHarga.value = ''; // Kosongkan kalau pilih "Pilih Produk"
 //            }
-           
+
 //            // Opsional: Langsung fokus ke Qty setelah pilih produk biar cepet
 //            if (this.value) {
-//                inQty.focus(); 
+//                inQty.focus();
 //            }
 //        });
 
@@ -378,35 +420,6 @@ document.addEventListener('DOMContentLoaded', function () {
 //         return new Intl.NumberFormat('id-ID').format(angka);
 //     }
 // });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // document.addEventListener("DOMContentLoaded", () => {
 //     const tombol = document.querySelectorAll("[data-tab]");

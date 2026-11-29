@@ -40,8 +40,9 @@
                     <div class="flex flex-wrap gap-4 flex-1">
                         <!-- Filter Supplier -->
                         <div class="flex flex-col gap-2">
-                            <label for="supplier" class="text-sm text-gray-500">Pengirim (Supplier)</label>
-                            <input type="text" id="supplier" name="supplier" value="{{ request('supplier') }}"
+                            <label for="supplier" class="text-sm text-gray-500">Cari Berdasarkan (Id/No
+                                Inv/Supplier)</label>
+                            <input type="text" id="searchTM" name="supplier" placeholder="Search..."
                                 placeholder="Nama Pengirim"
                                 class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
@@ -90,13 +91,17 @@
                                 <th class="px-4 py-3 text-left font-semibold">Total Harga</th>
                                 <th class="px-4 py-3 text-left font-semibold">Pengirim</th>
                                 <th class="px-4 py-3 text-left font-semibold">Tanggal Transaksi</th>
+                                <th class="px-4 py-3 text-left font-semibold">NO. Invoice</th>
                                 <th class="px-4 py-3 text-center font-semibold">Detail</th>
                             </tr>
                         </thead>
                         <tbody class="text-sm text-gray-900">
                             @forelse ($barangMasuk as $item)
-                                <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
-                                    <td class="px-4 py-4">{{ $loop->iteration }}</td>
+                                <tr class="barisTM border-t border-gray-100 hover:bg-gray-50 transition-colors"
+                                    data-id="{{ strtolower($item->id_transaksi_masuk) }}"
+                                    data-inv="{{ strtolower($item->no_invoice ?? '') }}"
+                                    data-sup="{{ strtolower($item->supplier->nama_supplier ?? '') }}">
+                                    <td class=" px-4 py-4">{{ $loop->iteration }}</td>
                                     <td class="px-4 py-4">{{ $item->id_transaksi_masuk }}</td>
                                     <td class="px-4 py-4">
                                         {{-- Hitung total item dari relasi detail --}}
@@ -108,7 +113,10 @@
                                     </td>
                                     <td class="px-4 py-4">{{ $item->supplier->nama_supplier ?? '-' }}</td>
                                     <td class="px-4 py-4">
-                                        {{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}
+                                        {{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y H:i') }}
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        {{ $item->no_invoice }}
                                     </td>
                                     <td class="px-4 py-4 text-center">
                                         <button type="button" data-id="{{ $item->id_transaksi_masuk }}" data-tab="detailSection"
@@ -157,7 +165,7 @@
                         <dt>Tanggal Transaksi</dt>
                         <dd id="detailTanggal">: -</dd>
                         <!-- <dt>Bukti Invoice</dt>
-                                    <dd id="detailFoto">: -</dd> -->
+                                                        <dd id="detailFoto">: -</dd> -->
                     </dl>
 
                     <!-- detail barang -->
@@ -199,7 +207,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
                     <div class="flex flex-col gap-2 min-w-0">
                         <label for="id_supplier_masuk" class="text-l text-gray-600">Supplier</label>
-                        <select id="id_supplier_masuk" name="id_supplier" required
+                        <select id="id_supplier" name="id_supplier" required
                             class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">-- Pilih Supplier --</option>
                             @foreach ($supplier as $s)
@@ -228,8 +236,10 @@
                         <select id="inProduk"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">Pilih Produk</option>
-                            @foreach ($produk ?? [] as $p)
-                                <option value="{{ $p->id_produk }}">{{ $p->nama_produk }}</option>
+                            @foreach ($produk as $p)
+                                <option value="{{ $p->id_produk }}" data-supplier="{{ $p->id_supplier }}" hidden disabled>
+                                    {{ $p->nama_produk }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -310,4 +320,26 @@
     </div>
 
     <script src="{{ asset('js/transaksiMasuk.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputSearch = document.getElementById('searchTM');
+            const rows = document.querySelectorAll('.barisTM');
+
+            inputSearch.addEventListener('input', function () {
+                const keyword = this.value.toLowerCase().trim();
+
+                rows.forEach(row => {
+                    const id = row.getAttribute('data-id');
+                    const invoice = row.getAttribute('data-inv');
+                    const supplier = row.getAttribute('data-sup');
+
+                    if (id.includes(keyword) || invoice.includes(keyword) || supplier.includes(keyword)) {
+                        row.style.display = ''; // Tampilkan
+                    } else {
+                        row.style.display = 'none'; // Sembunyikan
+                    }
+                });
+            });
+        });
+    </script>
 @endsection

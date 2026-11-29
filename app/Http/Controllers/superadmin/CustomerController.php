@@ -13,10 +13,14 @@ class CustomerController extends Controller
     public function index()
     {
         $customer = Customer::orderBy('id_customer', 'asc')
-        ->paginate(10)
-        ->withQueryString();
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('dashboard.superadmin.customer', compact('customer'));
+        $view = auth()->user()->role === 'admin'
+            ? 'dashboard.admin.customer'
+            : 'dashboard.superadmin.customer';
+
+        return view($view, compact('customer'));
     }
 
     public function store(Request $request)

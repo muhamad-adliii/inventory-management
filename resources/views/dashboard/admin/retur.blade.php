@@ -61,6 +61,7 @@
                                 <tr class="text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200">
                                     <th class="py-3 px-2 text-left">Produk</th>
                                     <th class="py-3 px-2 text-left">Qty Masuk</th>
+                                    <th class="py-3 px-2 text-left">Stok Saat Ini</th>
                                     <th class="py-3 px-2 text-left">Jumlah Retur</th>
                                 </tr>
                             </thead>
@@ -108,11 +109,11 @@
                                                     <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
                                                         <td class="px-4 py-4">{{ $loop->iteration }}</td>
                                                         <td class="px-4 py-4">{{ $r->id_retur }}</td>
-                                                        <td class="px-4 py-4">{{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y') }}</td>
+                                                        <td class="px-4 py-4"> {{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y H:i') }}</td>
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                                                                                                                                                                {{ match ($r->status_retur) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -120,21 +121,21 @@
                                                             {{ $r->status_retur }}
                                                         </td>
                                                         <!-- <td class="px-4 py-4 w-px whitespace-nowrap">
-                                                                                                                                                                                                                                                                <div class="flex justify-center gap-2">
-                                                                                                                                                                                                                                                                    @if ($r->status_retur === 'pending')
-                                                                                                                                                                                                                                                                        <button type="button" data-aksi="approved" data-id="{{ $r->id_retur }}"
-                                                                                                                                                                                                                                                                            data-url="{{ route('retur.update_status', $r->id_retur) }}"
-                                                                                                                                                                                                                                                                            class="btn-aksi-retur px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded cursor-pointer">
-                                                                                                                                                                                                                                                                            Approve
-                                                                                                                                                                                                                                                                        </button>
-                                                                                                                                                                                                                                                                        <button type="button" data-aksi="rejected" data-id="{{ $r->id_retur }}"
-                                                                                                                                                                                                                                                                            data-url="{{ route('retur.update_status', $r->id_retur) }}"
-                                                                                                                                                                                                                                                                            class="btn-aksi-retur px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded cursor-pointer">
-                                                                                                                                                                                                                                                                            Reject
-                                                                                                                                                                                                                                                                        </button>
-                                                                                                                                                                                                                                                                    @endif
-                                                                                                                                                                                                                                                                </div>
-                                                                                                                                                                                                                                                            </td> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="flex justify-center gap-2">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        @if ($r->status_retur === 'pending')
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <button type="button" data-aksi="approved" data-id="{{ $r->id_retur }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                data-url="{{ route('retur.update_status', $r->id_retur) }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                class="btn-aksi-retur px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded cursor-pointer">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                Approve
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </button>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <button type="button" data-aksi="rejected" data-id="{{ $r->id_retur }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                data-url="{{ route('retur.update_status', $r->id_retur) }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                class="btn-aksi-retur px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded cursor-pointer">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                Reject
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </button>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        @endif
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                </td> -->
                                                     </tr>
                             @empty
                                 <tr>
@@ -150,10 +151,33 @@
 
         <div id="listSection" class="tab-section hidden mt-6">
             <div class="bg-white rounded-lg shadow-lg overflow-hidden p-6">
-                <div class="overflow-x-auto">
+                <div class="flex flex-wrap gap-4 flex-1">
+                    <!-- Filter Supplier -->
+                    <div class="flex flex-col gap-2">
+                        <label for="supplier" class="text-sm text-gray-500">Cari Berdasarkan (ID Retur)</label>
+                        <input type="text" id="searchRetur" name="supplier" placeholder="Search..."
+                            placeholder="Nama Pengirim"
+                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Filter Tanggal Awal -->
+                    <div class="flex flex-col gap-2">
+                        <label for="tanggal_awal" class="text-sm text-gray-500">Tanggal Awal</label>
+                        <input type="date" id="tanggal_awal" name="tanggal_awal" value="{{ request('tanggal_awal') }}"
+                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Filter Tanggal Akhir -->
+                    <div class="flex flex-col gap-2">
+                        <label for="tanggal_akhir" class="text-sm text-gray-500">Tanggal Akhir</label>
+                        <input type="date" id="tanggal_akhir" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}"
+                            class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="overflow-x-auto mt-8">
                     <table class="min-w-250 md:min-w-full">
                         <thead>
-                            <tr class="text-xs uppercase tracking-wider text-gray-800">
+                            <tr class=" text-xs uppercase tracking-wider text-gray-800">
                                 <th class="px-4 py-3 text-left font-semibold">No</th>
                                 <th class="px-4 py-3 text-left font-semibold">ID Retur</th>
                                 <th class="px-4 py-3 text-left font-semibold">Tanggal</th>
@@ -165,14 +189,15 @@
                         </thead>
                         <tbody class="text-sm text-gray-900">
                             @forelse ($retur as $r)
-                                                    <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
+                                                    <tr class="barisRetur border-t border-gray-100 hover:bg-gray-50 transition-colors"
+                                                        data-id="{{ strtolower($r->id_retur) }}">
                                                         <td class="px-4 py-4">{{ $loop->iteration }}</td>
                                                         <td class="px-4 py-4">{{ $r->id_retur }}</td>
-                                                        <td class="px-4 py-4">{{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y') }}</td>
+                                                        <td class="px-4 py-4"> {{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y H:i') }}</td>
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                                                                                                                                                                {{ match ($r->status_retur) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -181,10 +206,14 @@
                                                         </td>
                                                         <td class="px-4 py-4 w-px whitespace-nowrap">
                                                             <div class="flex justify-center gap-2">
-                                                                <button type="button" data-tab="detailRetur{{ $r->id_retur }}"
-                                                                    class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
-                                                                    Detail
-                                                                </button>
+                                                                @if ($r->status_retur === 'pending')
+                                                                    <span class="text-xs text-gray-400">Menunggu persetujuan</span>
+                                                                @else
+                                                                    <button type="button" data-tab="detailRetur{{ $r->id_retur }}"
+                                                                        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
+                                                                        Detail
+                                                                    </button>
+                                                                @endif
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -199,7 +228,7 @@
             </div>
         </div>
 
-        @foreach ($retur as $r)
+        @foreach ($retur->where('status_retur', '!=', 'pending') as $r)
             @php
                 $first = $r->detailRetur->first();
                 $supplier = $first?->transaksiMasuk?->supplier;
@@ -228,14 +257,14 @@
                             <dt>Petugas</dt>
                             <dd>: {{ $r->akun->nama ?? '-' }}</dd>
                             <dt>Tanggal</dt>
-                            <dd>: {{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y') }}</dd>
+                            <dd>: {{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y H:i') }}</dd>
                             <dt>Jumlah Barang</dt>
                             <dd>: {{ $r->detailRetur->sum('jumlah_retur') }}</dd>
                             <dt>Alasan</dt>
                             <dd>: {{ $r->alasan }}</dd>
                             <dt>Status</dt>
                             <dd class="uppercase text-xs font-bold
-                                                                                                                {{ match ($r->status_retur) {
+                                                                                                                                                                        {{ match ($r->status_retur) {
                 'approved' => 'text-green-600',
                 'rejected' => 'text-red-600',
                 default => 'text-yellow-600',
@@ -281,4 +310,24 @@
     </div>
 
     <script src="{{ asset('js/retur.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputSearch = document.getElementById('searchRetur');
+            const rows = document.querySelectorAll('.barisRetur');
+
+            inputSearch.addEventListener('input', function () {
+                const keyword = this.value.toLowerCase().trim();
+
+                rows.forEach(row => {
+                    const id = row.getAttribute('data-id');
+
+                    if (id.includes(keyword)) {
+                        row.style.display = ''; // Tampilkan
+                    } else {
+                        row.style.display = 'none'; // Sembunyikan
+                    }
+                });
+            });
+        });
+    </script>
 @endsection

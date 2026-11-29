@@ -18,11 +18,11 @@ class BarangMasukController extends Controller
     {
         $query = TransaksiMasuk::with(['supplier', 'akun', 'detailTransaksiMasuk.produk']);
 
-        if ($request->filled('supplier')) {
-            $query->whereHas('supplier', function ($q) use ($request) {
-                $q->where('nama_supplier', 'like', '%' . $request->supplier . '%');
-            });
-        }
+        // if ($request->filled('supplier')) {
+        //     $query->whereHas('supplier', function ($q) use ($request) {
+        //         $q->where('nama_supplier', 'like', '%' . $request->supplier . '%');
+        //     });
+        // }
 
         if ($request->filled('tanggal_awal') && $request->filled('tanggal_akhir')) {
             $query->whereBetween('tanggal', [$request->tanggal_awal . ' 00:00:00', $request->tanggal_akhir . ' 23:59:59']);
@@ -51,7 +51,7 @@ class BarangMasukController extends Controller
         $validated = $request->validate([
             'id_supplier' => 'required|exists:supplier,id_supplier',
             'no_invoice' => 'required|string|max:50', // <-- UBAH JADI REQUIRED
-            'foto_invoice' => 'required|image|max:2048', 
+            'foto_invoice' => 'required|image|max:2048',
             'items' => 'required|array|min:1',
             'items.*.id_produk' => 'required|exists:produk,id_produk',
             'items.*.qty' => 'required|integer|min:1',
@@ -61,7 +61,7 @@ class BarangMasukController extends Controller
         try {
             DB::transaction(function () use ($request, $validated) { // <-- TAMBAHKAN $request
                 $idTransaksi = IdGenerator::buat('transaksi_masuk', 'id_transaksi_masuk', 'BM');
-                
+
                 $totalKeseluruhan = 0;
                 foreach ($validated['items'] as $item) {
                     $totalKeseluruhan += $item['qty'] * $item['harga'];
@@ -175,6 +175,12 @@ class BarangMasukController extends Controller
     public function getDetail(string $id)
     {
         $transaksi = TransaksiMasuk::with(['supplier', 'akun', 'detailTransaksiMasuk.produk'])->findOrFail($id);
-        return response()->json($transaksi);
+
+        $data = $transaksi->toArray();
+        $data['tanggal_format'] = \Carbon\Carbon::parse($transaksi->tanggal)
+            ->timezone('Asia/Jakarta')
+            ->format('d-m-Y H:i');
+
+        return response()->json($data);
     }
 }

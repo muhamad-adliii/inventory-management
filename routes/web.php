@@ -48,7 +48,8 @@ Route::middleware(['auth', 'role:superadmin'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [DashboardControllers::class, 'index'])->name('admin.dashboard');
+    Route::get('/dashboard', [DashboardControllers::class, 'index'])->name('dashboard');
+    Route::get('/customer', [CustomerController::class, 'index'])->name('customer');
     Route::view('/kategori', 'dashboard.admin.kategori')->name('kategori');
     Route::view('/retur', 'dashboard.admin.retur')->name('retur');
     Route::get('/barang_masuk', [BarangMasukController::class, 'index'])->name('admin.barang_masuk');
@@ -67,6 +68,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->group(function () {
         ->name('barang_masuk.detail');
     Route::resource('supplier', SupplierController::class);
     Route::resource('customer', CustomerController::class);
+    Route::get('/aktivitas', [AuditLogController::class, 'index'])->name('aktivitas');
     Route::get('/transaksi_keluar', [TransaksiKeluarController::class, 'index'])->name('superadmin.transaksi_keluar');
     Route::get('/transaksi-keluar/{id}/detail', [TransaksiKeluarController::class, 'getDetail'])->name('transaksi_keluar.detail');
     Route::resource('transaksi_keluar', TransaksiKeluarController::class)->only(['store', 'update', 'destroy']);

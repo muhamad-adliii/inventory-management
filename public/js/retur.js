@@ -50,15 +50,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 ": " + (data.supplier ? data.supplier.nama_supplier : "-");
             document.getElementById("detailPetugas").textContent =
                 ": " + (data.akun ? data.akun.nama : "-");
+            const d = new Date(data.tanggal);
+            const tgl = d.toLocaleDateString("id-ID", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                timeZone: "Asia/Jakarta",
+            });
+            const jam = d.toLocaleTimeString("en-GB", {
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Asia/Jakarta",
+            });
             document.getElementById("detailTanggal").textContent =
-                ": " +
-                new Date(data.tanggal)
-                    .toLocaleDateString("id-ID", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                    })
-                    .replaceAll("/", "-");
+                ": " + tgl + " " + jam;
 
             tbodyDetail.innerHTML = "";
 
@@ -68,6 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 tr.innerHTML = `
                     <td class="py-3 px-2 font-medium">${item.produk.nama_produk}</td>
                     <td class="py-3 px-2">${item.jumlah_barang} ${item.produk.satuan}</td>
+                    <td class="py-3 px-2">${item.produk.stok} ${item.produk.satuan}</td>
                     <td class="py-3 px-2 w-32">
                         <input type="hidden" name="id_produk[]" value="${item.id_produk}">
                         <input type="number" name="jumlah_retur[]" min="0" max="${item.jumlah_barang}" value="0"

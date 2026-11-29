@@ -76,6 +76,10 @@ class ReturController extends Controller
                     $qtyRetur = (int) $validated['jumlah_retur'][$index];
 
                     if ($qtyRetur > 0) {
+                        $produk = Produk::find($idProduk);
+                        if ($qtyRetur > $produk->stok) {
+                            throw new \Exception("Jumlah retur {$produk->nama_produk} melebihi stok ({$produk->stok})");
+                        }
                         DetailRetur::create([
                             'id_detail_retur' => IdGenerator::buat('detail_retur', 'id_detail_retur', 'DTR'),
                             'id_retur' => $idRetur,
@@ -83,8 +87,6 @@ class ReturController extends Controller
                             'id_transaksi_masuk' => $validated['id_transaksi_masuk'],
                             'jumlah_retur' => $qtyRetur,
                         ]);
-
-                        Produk::where('id_produk', $idProduk)->decrement('stok', $qtyRetur);
                     }
                 }
             });
@@ -105,28 +107,41 @@ class ReturController extends Controller
 
         try {
             DB::transaction(function () use ($request, $id) {
-                $retur = Retur::with('detailRetur')->lockForUpdate()->findOrFail($id);
+                $retur = Retur::with('detailRetur.produk')->lockForUpdate()->findOrFail($id);
 
                 if ($retur->status_retur !== 'pending') {
                     throw new \Exception('Retur ini sudah diproses sebelumnya.');
                 }
 
-                // Kalau ditolak, kembalikan stok yang tadi sudah dikurangi saat pengajuan
-                if ($request->status === 'rejected') {
+                if ($request->status === 'approved') {
                     foreach ($retur->detailRetur as $detail) {
-                        Produk::where('id_produk', $detail->id_produk)
-                            ->increment('stok', $detail->jumlah_retur);
+                        $produk = Produk::whereKey($detail->id_produk)->lockForUpdate()->firstOrFail();
+
+                        if ($produk->stok < $detail->jumlah_retur) {
+                            throw new \Exception(
+                                "Stok {$produk->nama_produk} tidak cukup ({$produk->stok}) untuk retur {$detail->jumlah_retur}."
+                            );
+                        }
+
+                        $produk->decrement('stok', $detail->jumlah_retur);
                     }
                 }
+                // rejected: stok tidak berubah, karena belum pernah dikurangi
 
                 $retur->update(['status_retur' => $request->status]);
 
-                // TODO: catat ke AuditLog (status lama -> baru), sesuai komentar di migration
+                AuditLogger::catat(
+                    'retur',
+                    'retur',
+                    $retur->id_retur,
+                    null,
+                    "Retur {$retur->id_retur} " . ($request->status === 'approved' ? 'disetujui' : 'ditolak')
+                );
             });
 
             return redirect()->back()->with(
                 'success',
-                $request->status === 'approved' ? 'Retur disetujui.' : 'Retur ditolak & stok dikembalikan.'
+                $request->status === 'approved' ? 'Retur disetujui & stok dikurangi.' : 'Retur ditolak.'
             );
         } catch (\Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());

@@ -20,14 +20,14 @@
                 @method('PUT')
 
                 <div class="flex flex-col gap-2">
-                    <label for="nama_produk_{{ $item->id_produk }}" class="text-base">Nama Produk :</label>
+                    <label for="nama_produk_{{ $item->id_produk }}" class="text-base">Nama Produk:</label>
                     <input type="text" id="nama_produk_{{ $item->id_produk }}" name="nama_produk"
                         value="{{ $item->nama_produk }}" required maxlength="100"
                         class="w-full border rounded-xl px-4 py-2">
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-base">Kategori :</label>
+                    <label class="text-base">Kategori:</label>
                     <select name="id_kategori" required class="w-full border rounded-xl px-4 py-2">
                         @foreach ($kategori as $k)
                             <option value="{{ $k->id_kategori }}" @selected($item->id_kategori === $k->id_kategori)>
@@ -38,7 +38,7 @@
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-base">Supplier :</label>
+                    <label class="text-base">Supplier:</label>
                     <select name="id_supplier" required class="w-full border rounded-xl px-4 py-2">
                         @foreach ($supplier as $s)
                             <option value="{{ $s->id_supplier }}" @selected($item->id_supplier === $s->id_supplier)>
@@ -49,20 +49,20 @@
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-base">Harga :</label>
+                    <label class="text-base">Harga Jual:</label>
                     <input type="number" name="harga" value="{{ (int) $item->harga }}" min="0" required
                         class="w-full border rounded-xl px-4 py-2">
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="flex flex-col gap-2">
-                        <label class="text-base">Stok :</label>
+                        <label class="text-base">Stok:</label>
                         <input type="number" name="stok" value="{{ $item->stok }}" min="0" required
                             class="w-full border rounded-xl px-4 py-2">
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <label class="text-base">Satuan :</label>
+                        <label class="text-base">Satuan:</label>
                         <select name="satuan" required class="w-full border rounded-xl px-4 py-2">
                             @foreach (['pcs', 'unit', 'karton', 'dos', 'box', 'lusin', 'kodi', 'rim', 'set', 'pak', 'bal', 'ikat', 'kg', 'gram', 'ton', 'liter', 'mililiter', 'galon', 'jerigen', 'meter', 'centimeter', 'roll', 'yard', 'sak', 'karung', 'pallet', 'container', 'slop', 'bungkus'] as $sat)
                                 <option value="{{ $sat }}" @selected($item->satuan === $sat)>{{ ucfirst($sat) }}</option>
@@ -71,25 +71,25 @@
                     </div>
                 </div>
                 <div class="flex flex-col gap-2">
-                    <label for="stok_minimum" class="text-base">Stok Minimum :</label>
+                    <label for="stok_minimum" class="text-base">Stok Minimum:</label>
                     <input type="number" id="stok_minimum" name="stok_minimum" value="{{ old('stok_minimum', 5) }}" min="0" required
                         class="w-full border rounded-xl px-4 py-2">
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-base">Lokasi Rak :</label>
+                    <label class="text-base">Lokasi Rak:</label>
                     <input type="text" name="lokasi_rak" value="{{ $item->lokasi_rak }}" maxlength="50"
                         class="w-full border rounded-xl px-4 py-2">
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-base">Deskripsi :</label>
+                    <label class="text-base">Deskripsi:</label>
                     <textarea name="deskripsi" rows="3"
                         class="w-full border rounded-xl px-4 py-2">{{ $item->deskripsi }}</textarea>
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-base">Gambar :</label>
+                    <label class="text-base">Gambar:</label>
                     @if ($item->path_gambar)
                         <img src="{{ asset('storage/' . $item->path_gambar) }}" class="w-16 h-16 object-cover rounded">
                     @endif
