@@ -34,7 +34,7 @@ return new class extends Migration
             // Atribut transaksi (snapshot)
             $table->unsignedInteger('jumlah_barang');
             // harga jual
-            $table->decimal('harga_satuan', 12, 2);
+            $table->decimal('harga_jual', 12, 2);
             $table->decimal('sub_total', 14, 2);
 
             // Index untuk laporan & join

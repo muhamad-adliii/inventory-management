@@ -11,7 +11,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let items = [];
 
-    // --- FITUR TAB ---
+    // =======================================================
+    // FITUR TAB
+    // =======================================================
     const tombol = document.querySelectorAll("[data-tab]");
     const halaman = document.querySelectorAll(".tab-section");
 
@@ -31,9 +33,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // --- FITUR INPUT TRANSAKSI ---
+    // =======================================================
+    // FITUR INPUT TRANSAKSI
+    // =======================================================
     inProduk.addEventListener("change", function () {
         const opt = this.options[this.selectedIndex];
+        // data-harga di view berisi nilai kolom harga_jual
         inHarga.value = opt.getAttribute("data-harga") || "";
         inStok.value = opt.getAttribute("data-stok") || "";
         if (this.value) inQty.focus();
@@ -41,12 +46,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     btnTambah.addEventListener("click", function () {
         const produkId = inProduk.value;
-        const namaProduk = inProduk.options[inProduk.selectedIndex].text;
+        const namaProduk = inProduk.options[inProduk.selectedIndex].text.trim();
         const qty = parseInt(inQty.value);
-        const harga = parseFloat(inHarga.value);
+        const hargaJual = parseFloat(inHarga.value);
         const stokTersedia = parseInt(inStok.value);
 
-        if (!produkId || !qty || qty < 1 || isNaN(harga)) {
+        if (!produkId || !qty || qty < 1 || isNaN(hargaJual)) {
             pesanBaris.textContent =
                 "Lengkapi data produk dan qty dengan benar.";
             pesanBaris.classList.remove("hidden");
@@ -72,7 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 id_produk: produkId,
                 nama_produk: namaProduk,
                 qty: qty,
-                harga: harga,
+                harga_jual: hargaJual,
             });
         }
 
@@ -95,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         items.forEach((item, index) => {
-            const subtotal = item.qty * item.harga;
+            const subtotal = item.qty * item.harga_jual;
             grandTotal += subtotal;
 
             const tr = document.createElement("tr");
@@ -104,7 +109,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td class="py-3 px-2">${index + 1}</td>
                 <td class="py-3 px-2 font-medium">${item.nama_produk}</td>
                 <td class="py-3 px-2">${item.qty}</td>
-                <td class="py-3 px-2">Rp. ${formatRupiah(item.harga)}</td>
+                <td class="py-3 px-2">Rp. ${formatRupiah(item.harga_jual)}</td>
                 <td class="py-3 px-2">Rp. ${formatRupiah(subtotal)}</td>
                 <td class="py-3 px-2">
                     <button type="button" class="text-red-500 font-medium text-xs" onclick="hapusItemKeluar(${index})">Hapus</button>
@@ -112,10 +117,11 @@ document.addEventListener("DOMContentLoaded", function () {
             `;
             bodyItem.appendChild(tr);
 
+            // Field yang dikirim ke controller: items[i][harga_jual]
             hiddenInputs.innerHTML += `
                 <input type="hidden" name="items[${index}][id_produk]" value="${item.id_produk}">
                 <input type="hidden" name="items[${index}][qty]" value="${item.qty}">
-                <input type="hidden" name="items[${index}][harga]" value="${item.harga}">
+                <input type="hidden" name="items[${index}][harga_jual]" value="${item.harga_jual}">
             `;
         });
 
@@ -128,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     function formatRupiah(angka) {
-        return new Intl.NumberFormat("id-ID").format(angka);
+        return new Intl.NumberFormat("id-ID").format(angka || 0);
     }
 
     // =======================================================
@@ -158,7 +164,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
                 );
 
-                if (!response.ok) throw new Error("Gagal mengambil data");
+                if (!response.ok)
+                    throw new Error(
+                        `Gagal mengambil data (status ${response.status})`,
+                    );
                 const data = await response.json();
 
                 // --- 1. ISI INFO TRANSAKSI ---
@@ -205,12 +214,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     ": " + tgl + " " + jam;
 
                 // --- 2. ISI TABEL BARANG & HITUNG TOTAL ---
+                const detailArray =
+                    data.detail_transaksi_keluar ||
+                    data.detailTransaksiKeluar ||
+                    [];
+
                 if (detailTbody) {
                     detailTbody.innerHTML = "";
-                    const detailArray =
-                        data.detail_transaksi_keluar ||
-                        data.detailTransaksiKeluar ||
-                        [];
 
                     let totalBarang = 0;
                     let grandTotal = 0;
@@ -222,21 +232,19 @@ document.addEventListener("DOMContentLoaded", function () {
                             totalBarang += parseInt(item.jumlah_barang);
                             grandTotal += parseFloat(item.sub_total);
 
-                            // PAKAI item.harga_satuan (sesuai database)
                             const tr = document.createElement("tr");
                             tr.className = "border-b border-gray-100";
                             tr.innerHTML = `
-                                    <td class="px-4 py-4">${index + 1}</td>
-                                    <td class="px-4 py-4">${item.produk ? item.produk.nama_produk : "Produk dihapus"}</td>
-                                    <td class="px-4 py-4">${item.jumlah_barang}</td>
-                                    <td class="px-4 py-4">Rp. ${formatRupiah(item.harga_satuan)}</td>
-                                    <td class="px-4 py-4">Rp. ${formatRupiah(item.sub_total)}</td>
-                                `;
+                                <td class="px-4 py-4">${index + 1}</td>
+                                <td class="px-4 py-4">${item.produk ? item.produk.nama_produk : "Produk dihapus"}</td>
+                                <td class="px-4 py-4">${item.jumlah_barang}</td>
+                                <td class="px-4 py-4">Rp. ${formatRupiah(item.harga_jual)}</td>
+                                <td class="px-4 py-4">Rp. ${formatRupiah(item.sub_total)}</td>
+                            `;
                             detailTbody.appendChild(tr);
                         });
                     }
 
-                    // Set Jumlah Barang & Total Harga di Header Detail
                     document.getElementById("detailJumlah").textContent =
                         ": " + totalBarang + " pcs";
                     document.getElementById("detailTotal").textContent =
@@ -248,68 +256,65 @@ document.addEventListener("DOMContentLoaded", function () {
                     areaNota.classList.remove("hidden");
 
                     let notaHTML = `
-                            <div class="text-center mb-6 border-b pb-4">
-                                <h2 class="text-xl font-bold uppercase text-gray-800">Stockly</h2>
-                                <p class="text-xs text-gray-500">Jl. Contoh Alamat No. 123, Jakarta</p>
+                        <div class="text-center mb-6 border-b pb-4">
+                            <h2 class="text-xl font-bold uppercase text-gray-800">Stockly</h2>
+                            <p class="text-xs text-gray-500">Jl. Contoh Alamat No. 123, Jakarta</p>
+                        </div>
+                        <div class="flex justify-between mb-4 text-xs text-gray-700">
+                            <div>
+                                <p><strong>ID Transaksi:</strong> ${data.id_transaksi_keluar}</p>
+                                <p><strong>Tanggal:</strong> ${new Date(data.tanggal).toLocaleDateString("id-ID")}</p>
                             </div>
-                            <div class="flex justify-between mb-4 text-xs text-gray-700">
-                                <div>
-                                    <p><strong>ID Transaksi:</strong> ${data.id_transaksi_keluar}</p>
-                                    <p><strong>Tanggal:</strong> ${new Date(data.tanggal).toLocaleDateString("id-ID")}</p>
-                                </div>
-                                <div class="text-right">
-                                    <p><strong>Customer:</strong> ${customerName}</p>
-                                    <p><strong>Admin:</strong> ${petugasName}</p>
-                                </div>
+                            <div class="text-right">
+                                <p><strong>Customer:</strong> ${customerName}</p>
+                                <p><strong>Admin:</strong> ${petugasName}</p>
                             </div>
-                            <table class="w-full text-xs mb-4 border-collapse">
-                                <thead>
-                                    <tr class="border-b border-gray-800 text-left">
-                                        <th class="py-2">Barang</th>
-                                        <th class="py-2 text-center">Qty</th>
-                                        <th class="py-2 text-right">Harga</th>
-                                        <th class="py-2 text-right">Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                        `;
-
-                    const detailArrayNota =
-                        data.detail_transaksi_keluar ||
-                        data.detailTransaksiKeluar ||
-                        [];
-                    detailArrayNota.forEach((item) => {
-                        notaHTML += `
-                                <tr class="border-b border-gray-200 text-gray-700">
-                                    <td class="py-2">${item.produk ? item.produk.nama_produk : "-"}</td>
-                                    <td class="py-2 text-center">${item.jumlah_barang}</td>
-                                    <td class="py-2 text-right">Rp ${formatRupiah(item.harga_satuan)}</td>
-                                    <td class="py-2 text-right">Rp ${formatRupiah(item.sub_total)}</td>
+                        </div>
+                        <table class="w-full text-xs mb-4 border-collapse">
+                            <thead>
+                                <tr class="border-b border-gray-800 text-left">
+                                    <th class="py-2">Barang</th>
+                                    <th class="py-2 text-center">Qty</th>
+                                    <th class="py-2 text-right">Harga Jual</th>
+                                    <th class="py-2 text-right">Total</th>
                                 </tr>
-                            `;
+                            </thead>
+                            <tbody>
+                    `;
+
+                    detailArray.forEach((item) => {
+                        notaHTML += `
+                            <tr class="border-b border-gray-200 text-gray-700">
+                                <td class="py-2">${item.produk ? item.produk.nama_produk : "-"}</td>
+                                <td class="py-2 text-center">${item.jumlah_barang}</td>
+                                <td class="py-2 text-right">Rp ${formatRupiah(item.harga_jual)}</td>
+                                <td class="py-2 text-right">Rp ${formatRupiah(item.sub_total)}</td>
+                            </tr>
+                        `;
                     });
 
                     notaHTML += `
-                                </tbody>
-                            </table>
-                            <div class="flex justify-end border-t border-gray-800 pt-2">
-                                <p class="text-sm font-bold text-gray-800">Total: Rp ${formatRupiah(data.total_harga)}</p>
-                            </div>
-                            <div class="text-center mt-6 text-xs text-gray-500">
-                                <p>Terima kasih telah berbelanja!</p>
-                            </div>
-                        `;
+                            </tbody>
+                        </table>
+                        <div class="flex justify-end border-t border-gray-800 pt-2">
+                            <p class="text-sm font-bold text-gray-800">Total: Rp ${formatRupiah(data.total_harga)}</p>
+                        </div>
+                        <div class="text-center mt-6 text-xs text-gray-500">
+                            <p>Terima kasih telah berbelanja!</p>
+                        </div>
+                    `;
 
                     notaContainer.innerHTML = notaHTML;
                 }
             } catch (error) {
                 console.error(error);
                 if (detailTbody) {
-                    detailTbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-red-500">Gagal memuat detail transaksi.</td></tr>`;
+                    detailTbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-red-500">Gagal memuat detail transaksi: ${error.message}</td></tr>`;
                 }
             }
         });
     });
+
     // =======================================================
     // FITUR CETAK NOTA
     // =======================================================
@@ -324,7 +329,7 @@ document.addEventListener("DOMContentLoaded", function () {
             // 2. Simpan halaman asli ke dalam variabel
             const originalContent = document.body.innerHTML;
 
-            // 3. Ganti seluruh body dengan HTML nota (dibungkus div biar rapi)
+            // 3. Ganti seluruh body dengan HTML nota
             document.body.innerHTML = `
                 <div style="max-width: 700px; margin: 0 auto; padding: 40px; font-family: sans-serif;">
                     ${notaContent}
@@ -334,10 +339,10 @@ document.addEventListener("DOMContentLoaded", function () {
             // 4. Panggil fungsi print bawaan browser
             window.print();
 
-            // 5. Kembalikan halaman seperti semula setelah print selesai/dibatalkan
+            // 5. Kembalikan halaman seperti semula
             document.body.innerHTML = originalContent;
 
-            // 6. Reload halaman biar event listener (klik detail, dll) jalan lagi
+            // 6. Reload supaya event listener aktif lagi
             window.location.reload();
         });
     }

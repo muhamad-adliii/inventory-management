@@ -20,15 +20,15 @@
                 </div>
             </div>
             <!-- <div>
-                <button data-modal-target="tambahBarangModal"
-                    class="py-2 bg-[#5d5de7] w-full font-medium cursor-pointer hover:bg-[#4040e8] flex gap-2 text-[#ffffff] capitalize rounded-lg md:w-auto justify-center px-6 text-md">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                        stroke="currentColor" class="size-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    Tambah Produk
-                </button>
-            </div> -->
+                    <button data-modal-target="tambahBarangModal"
+                        class="py-2 bg-[#5d5de7] w-full font-medium cursor-pointer hover:bg-[#4040e8] flex gap-2 text-[#ffffff] capitalize rounded-lg md:w-auto justify-center px-6 text-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Tambah Produk
+                    </button>
+                </div> -->
         </div>
         <!-- pagination & search -->
         <div class="mt-10">
@@ -41,14 +41,14 @@
                         </div>
                         <div class="relative">
                             <!-- <input type="text" placeholder="Search"
-                                    class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
-                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                        stroke="currentColor" class="w-4 h-4 text-gray-400">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                                    </svg>
-                                </div> -->
+                                        class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
+                                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                            stroke="currentColor" class="w-4 h-4 text-gray-400">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                        </svg>
+                                    </div> -->
                             <div class="flex flex-col md:flex-row gap-3 items-center">
                                 <!-- Dropdown Kategori Baru -->
                                 <select id="filterKategori"
@@ -122,7 +122,7 @@
                                         <!-- Info Harga & Stok -->
                                         <div class="flex justify-between items-center mb-4">
                                             <div class="text-xl font-extrabold text-blue-600">
-                                                Rp {{ number_format($item->harga, 0, ',', '.') }}
+                                                Rp {{ number_format($item->harga_jual, 0, ',', '.') }}
                                             </div>
                                             <div class="text-sm font-medium text-gray-700 bg-gray-100 px-2 py-1 rounded">
                                                 Stok: {{ $item->stok }} {{ $item->satuan }}

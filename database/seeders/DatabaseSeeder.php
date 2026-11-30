@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
         Produk::create([
             'id_produk'   => 'PRD001',
             'nama_produk' => 'Teh Botol Sosro 350ml',
-            'harga'       => 5000,
+            'harga_jual'       => 5000,
             'stok'        => 0,
             'satuan'      => 'pcs',
             'deskripsi'   => 'Teh botol kemasan 350ml',
@@ -80,7 +80,7 @@ class DatabaseSeeder extends Seeder
         Produk::create([
             'id_produk'   => 'PRD002',
             'nama_produk' => 'Indomie Goreng',
-            'harga'       => 3500,
+            'harga_jual'       => 3500,
             'stok'        => 0,
             'satuan'      => 'pcs',
             'deskripsi'   => 'Mie instan goreng',

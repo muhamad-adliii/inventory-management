@@ -101,7 +101,7 @@
                                 <th class="px-4 py-3 text-left font-semibold">Jumlah Barang</th>
                                 <th class="px-4 py-3 text-left font-semibold">Alasan</th>
                                 <th class="px-4 py-3 text-left font-semibold">Status</th>
-                                <!-- <th class="px-4 py-3 text-center font-semibold">Aksi</th> -->
+                                <th class="px-4 py-3 text-center font-semibold">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="text-sm text-gray-900">
@@ -113,29 +113,29 @@
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            {{ match ($r->status_retur) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
                                 } }}">
                                                             {{ $r->status_retur }}
                                                         </td>
-                                                        <!-- <td class="px-4 py-4 w-px whitespace-nowrap">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="flex justify-center gap-2">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @if ($r->status_retur === 'pending')
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <button type="button" data-aksi="approved" data-id="{{ $r->id_retur }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        data-url="{{ route('retur.update_status', $r->id_retur) }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="btn-aksi-retur px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded cursor-pointer">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Approve
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <button type="button" data-aksi="rejected" data-id="{{ $r->id_retur }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        data-url="{{ route('retur.update_status', $r->id_retur) }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="btn-aksi-retur px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded cursor-pointer">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Reject
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @endif
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </td> -->
+                                                        <td class="px-4 py-4 w-px whitespace-nowrap">
+                                                            <div class="flex justify-center gap-2">
+                                                                @if ($r->status_retur === 'pending')
+                                                                    <button type="button" data-aksi="approved" data-id="{{ $r->id_retur }}"
+                                                                        data-url="{{ route('retur.update_status', $r->id_retur) }}"
+                                                                        class="btn-aksi-retur px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded cursor-pointer">
+                                                                        Approve
+                                                                    </button>
+                                                                    <button type="button" data-aksi="rejected" data-id="{{ $r->id_retur }}"
+                                                                        data-url="{{ route('retur.update_status', $r->id_retur) }}"
+                                                                        class="btn-aksi-retur px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded cursor-pointer">
+                                                                        Reject
+                                                                    </button>
+                                                                @endif
+                                                            </div>
+                                                        </td>
                                                     </tr>
                             @empty
                                 <tr>
@@ -198,7 +198,7 @@
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            {{ match ($r->status_retur) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -207,14 +207,10 @@
                                                         </td>
                                                         <td class="px-4 py-4 w-px whitespace-nowrap">
                                                             <div class="flex justify-center gap-2">
-                                                                @if ($r->status_retur === 'pending')
-                                                                    <span class="text-xs text-gray-400">Menunggu persetujuan</span>
-                                                                @else
-                                                                    <button type="button" data-tab="detailRetur{{ $r->id_retur }}"
-                                                                        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
-                                                                        Detail
-                                                                    </button>
-                                                                @endif
+                                                                <button type="button" data-tab="detailRetur{{ $r->id_retur }}"
+                                                                    class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded cursor-pointer">
+                                                                    Detail
+                                                                </button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -229,7 +225,7 @@
             </div>
         </div>
 
-        @foreach ($retur->where('status_retur', '!=', 'pending') as $r)
+        @foreach ($retur as $r)
             @php
                 $first = $r->detailRetur->first();
                 $supplier = $first?->transaksiMasuk?->supplier;
@@ -265,7 +261,7 @@
                             <dd>: {{ $r->alasan }}</dd>
                             <dt>Status</dt>
                             <dd class="uppercase text-xs font-bold
-                                                                                                                                                                                        {{ match ($r->status_retur) {
+                                                                                                                                                                                                                                        {{ match ($r->status_retur) {
                 'approved' => 'text-green-600',
                 'rejected' => 'text-red-600',
                 default => 'text-yellow-600',

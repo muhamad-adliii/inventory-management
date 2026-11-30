@@ -160,7 +160,7 @@
                                         <!-- Info Harga & Stok -->
                                         <div class="flex justify-between items-center mb-4">
                                             <div class="text-xl font-extrabold text-blue-600">
-                                                Rp {{ number_format($item->harga, 0, ',', '.') }}
+                                                Rp {{ number_format($item->harga_jual, 0, ',', '.') }}
                                             </div>
                                             <div class="text-sm font-medium text-gray-700 bg-gray-100 px-2 py-1 rounded">
                                                 Stok: {{ $item->stok }} {{ $item->satuan }}

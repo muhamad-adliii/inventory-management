@@ -49,7 +49,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">Pilih Produk</option>
                             @foreach ($produk ?? [] as $p)
-                                <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga }}" data-stok="{{ $p->stok }}"
+                                <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga_jual }}" data-stok="{{ $p->stok }}"
                                     data-satuan="{{ $p->satuan }}">
                                     {{ $p->nama_produk }}
                                 </option>
@@ -74,7 +74,7 @@
                     <!-- Input Harga (Readonly) -->
                     <div class="col-span-2 md:col-span-2 flex flex-col gap-2">
                         <label for="inHargaKeluar" class="text-l text-gray-600">Harga Jual</label>
-                        <input type="number" id="inHargaKeluar" readonly placeholder="Harga"
+                        <input type="number" id="inHargaKeluar" readonly placeholder="Harga Jual"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-gray-100 cursor-not-allowed focus:outline-none">
                     </div>
 
@@ -233,7 +233,7 @@
                                     <th class="px-4 py-3 text-left font-semibold">No</th>
                                     <th class="px-4 py-3 text-left font-semibold">Nama Barang</th>
                                     <th class="px-4 py-3 text-left font-semibold">Jumlah</th>
-                                    <th class="px-4 py-3 text-left font-semibold">Harga Satuan</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Harga Jual</th>
                                     <th class="px-4 py-3 text-left font-semibold">Total Harga</th>
                                 </tr>
                             </thead>

@@ -37,7 +37,7 @@ class TransaksiKeluarController extends Controller
             'items' => 'required|array|min:1',
             'items.*.id_produk' => 'required|exists:produk,id_produk',
             'items.*.qty' => 'required|integer|min:1',
-            'items.*.harga' => 'required|numeric|min:0',
+            'items.*.harga_jual' => 'required|numeric|min:0',
         ]);
 
         try {
@@ -53,7 +53,7 @@ class TransaksiKeluarController extends Controller
                 // 2. Hitung Total Keseluruhan
                 $totalKeseluruhan = 0;
                 foreach ($validated['items'] as $item) {
-                    $totalKeseluruhan += $item['qty'] * $item['harga'];
+                    $totalKeseluruhan += $item['qty'] * $item['harga_jual'];
                 }
 
                 // 3. Simpan Header
@@ -75,8 +75,8 @@ class TransaksiKeluarController extends Controller
                         'id_transaksi_keluar' => $idTransaksi,
                         'id_produk' => $item['id_produk'],
                         'jumlah_barang' => $item['qty'],
-                        'harga_satuan' => $item['harga'],
-                        'sub_total' => $item['qty'] * $item['harga'],
+                        'harga_jual' => $item['harga_jual'],
+                        'sub_total' => $item['qty'] * $item['harga_jual'],
                     ]);
 
                     Produk::where('id_produk', $item['id_produk'])->decrement('stok', $item['qty']);

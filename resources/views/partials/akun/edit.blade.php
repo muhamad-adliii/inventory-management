@@ -19,9 +19,10 @@
             <div class="mb-4">
                 <label for="edit_username_{{ $item->id_akun }}"
                     class="mb-1.5 block text-sm text-gray-700">Username</label>
-                <input type="text" id="edit_username_{{ $item->id_akun }}" name="username" maxlength="50"
+                <input type="text" id="edit_username_{{ $item->id_akun }}" disabled name="username" maxlength="50"
                     value="{{ $item->username }}" required autocomplete="off"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#345a94]">
+                    class="w-full rounded-lg border border-gray-300 bg-gray-100 text-gray-500 px-3 py-2.5 text-sm outline-none focus:border-[#345a94]">
+                <p class="mt-1 text-xs text-gray-500">Username tidak bisa diubah setelah akun dibuat.</p>
             </div>
 
             <!-- <div class="mb-4">

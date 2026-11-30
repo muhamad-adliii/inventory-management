@@ -13,7 +13,7 @@
             Schema::create('produk', function (Blueprint $table) {
                 $table->string('id_produk', 10)->primary();
                 $table->string('nama_produk', 100);
-                $table->decimal('harga', 12, 2);
+                $table->decimal('harga_jual', 12, 2);
                 $table->unsignedInteger('stok')->default(0);
                 $table->integer('stok_minimum')->default(10);
                 $table->string('satuan', 50)->default('karton'); 

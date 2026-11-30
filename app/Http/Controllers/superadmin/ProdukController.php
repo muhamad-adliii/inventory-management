@@ -31,7 +31,7 @@ class ProdukController extends Controller
     {
         $validated = $request->validate([
             'nama_produk' => 'required|string|max:100',
-            'harga' => 'required|numeric|min:0',
+            'harga_jual' => 'required|numeric|min:0',
             'stok' => 'required|integer|min:0',
             'stok_minimum' => 'required|integer|min:0',
             // 'satuan' => 'required|in:pcs,unit,karton',
@@ -51,7 +51,7 @@ class ProdukController extends Controller
             $produk = Produk::create([
                 'id_produk' => IdGenerator::buat('produk', 'id_produk', 'PRD'),
                 'nama_produk' => $validated['nama_produk'],
-                'harga' => $validated['harga'],
+                'harga_jual' => $validated['harga_jual'],
                 'stok' => $validated['stok'],
                 'satuan' => $validated['satuan'],
                 'deskripsi' => $validated['deskripsi'] ?? null,
@@ -79,7 +79,7 @@ class ProdukController extends Controller
 
         $validated = $request->validate([
             'nama_produk' => 'required|string|max:100',
-            'harga' => 'required|numeric|min:0',
+            'harga_jual' => 'required|numeric|min:0',
             'stok' => 'required|integer|min:0',
             'stok_minimum' => 'required|integer|min:0',
             // 'satuan' => 'required|in:pcs,unit,karton',
