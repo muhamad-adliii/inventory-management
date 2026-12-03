@@ -90,6 +90,7 @@
                                 <th class="px-4 py-3 text-left font-semibold">Total Harga</th>
                                 <th class="px-4 py-3 text-left font-semibold">Pengirim</th>
                                 <th class="px-4 py-3 text-left font-semibold">Tanggal Transaksi</th>
+                                <th class="px-4 py-3 text-left font-semibold">NO. Invoice</th>
                                 <th class="px-4 py-3 text-center font-semibold">Detail</th>
                             </tr>
                         </thead>
@@ -203,8 +204,16 @@
                 <!-- HEADER TRANSAKSI -->
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
                     <div class="flex flex-col gap-2 min-w-0">
+                        <!-- <label for="id_supplier_masuk" class="text-l text-gray-600">Supplier</label> -->
+                        <!-- <select id="id_supplier_masuk" name="id_supplier" required
+                            class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Pilih Supplier --</option>
+                            @foreach ($supplier as $s)
+                                <option value="{{ $s->id_supplier }}">{{ $s->nama_supplier }}</option>
+                            @endforeach
+                        </select> -->
                         <label for="id_supplier_masuk" class="text-l text-gray-600">Supplier</label>
-                        <select id="id_supplier_masuk" name="id_supplier" required
+                        <select id="id_supplier" name="id_supplier" required
                             class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">-- Pilih Supplier --</option>
                             @foreach ($supplier as $s)
@@ -229,12 +238,22 @@
                 <!-- mobile: 2 kolom | tablet: 6 kolom | desktop lebar (xl): 12 kolom -->
                 <div class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-3 md:gap-4 items-end mt-8">
                     <div class="col-span-2 md:col-span-6 xl:col-span-5 flex flex-col gap-2 min-w-0">
-                        <label for="inProduk" class="text-l text-gray-600">Produk</label>
+                        <!-- <label for="inProduk" class="text-l text-gray-600">Produk</label>
                         <select id="inProduk"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">Pilih Produk</option>
                             @foreach ($produk ?? [] as $p)
                                 <option value="{{ $p->id_produk }}">{{ $p->nama_produk }}</option>
+                            @endforeach
+                        </select> -->
+                        <label for="inProduk" class="text-l text-gray-600">Produk</label>
+                        <select id="inProduk"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Pilih Produk</option>
+                            @foreach ($produk as $p)
+                                <option value="{{ $p->id_produk }}" data-supplier="{{ $p->id_supplier }}" hidden disabled>
+                                    {{ $p->nama_produk }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
