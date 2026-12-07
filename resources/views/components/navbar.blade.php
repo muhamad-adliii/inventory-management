@@ -1,5 +1,5 @@
 <!-- navbar -->
-<nav class="navbar py-5 px-9 bg-[#ffffff] flex justify-between items-center border-b border-gray-400 z-30">
+<nav class="navbar relative z-30 flex h-20 items-center justify-between border-b border-gray-400 bg-white px-9">
     <!-- menu icon for sidebar -->
     <div class="search flex items-center">
         <div class="menu-icon cursor-pointer" onclick="openSidebar()">
@@ -9,27 +9,27 @@
             </svg>
         </div>
         <!-- search -->
-        <div class="pl-5 hidden md:flex">
+        <!-- <div class="pl-5 hidden md:flex">
             <input type="text" name="search" placeholder="Search...."
                 class="pl-5 py-1 relative rounded-2xl outline-none border w-64">
-        </div>
-        <div class="search-icon absolute translate-x-66 hidden md:flex">
+        </div> -->
+        <!-- <div class="search-icon absolute translate-x-66 hidden md:flex">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width={1.5}
                 stroke="currentColor" class="size-6">
                 <path strokeLinecap="round" strokeLinejoin="round"
                     d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
-        </div>
+        </div> -->
     </div>
     <div class="component gap-5 flex">
         <!-- notif -->
-        <div class="notif-icon hidden md:flex">
+        <!-- <div class="notif-icon hidden md:flex">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                 stroke="currentColor" class="size-7 cursor-pointer">
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
             </svg>
-        </div>
+        </div> -->
         <!-- profile -->
         <div class="relative">
             <div id="profileBtn" class="person-icon flex items-center gap-2 cursor-pointer">
@@ -54,21 +54,22 @@
                             {{ auth()->user()->isSuperadmin() ? 'Super Admin' : 'Admin' }}
                         </p>
                         <p class="text-xs text-gray-500">
-                            {{ auth()->user()->isSuperadmin() ? 'Administrator' : 'Staff' }}
+                            {{ auth()->user()->isSuperadmin() ? 'Administrator' : 'Karyawan' }}
                         </p>
                     </div>
                 </div>
                 <!-- list profile -->
-                <div class="flex md:hidden flex-col py-1">
-                    <a href="#" class="flex items-center gap-2 hover:bg-gray-100 transition text-sm px-4 py-2">
+                <div class="flex flex-col py-1">
+                    <!-- <a href="#" class="flex items-center gap-2 hover:bg-gray-100 transition text-sm px-4 py-2">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="size-5 cursor-pointer">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
                         </svg>
                         notification
-                    </a>
-                    <a href="#" class="flex items-center gap-2 hover:bg-gray-100 transition text-sm px-4 py-2">
+                    </a> -->
+                    <a href="{{ route('pengaturan') }}"
+                        class="flex items-center gap-2 hover:bg-gray-100 transition text-sm px-4 py-2">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="size-6">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -76,7 +77,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                         </svg>
-                        settings
+                        Profile
                     </a>
                 </div>
             </div>
