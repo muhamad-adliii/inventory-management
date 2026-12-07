@@ -6,14 +6,15 @@
         $angka = fn($v) => number_format((float) $v, 0, ',', '.');
     @endphp
     <style>
-        .sidebar_laporan{
+        .sidebar_laporan {
             background-color: oklch(92.8% 0.006 264.531);
         }
     </style>
     <div class="p-6">
         <div class="flex justify-between items-start md:items-center mb-5 flex-col md:flex-row gap-4">
             <div class="flex flex-col gap-3">
-                <h3 class="text-xl md:text-2xl capitalize md:items-center gap-6 font-medium uppercase">LAPORAN {{ $meta['nama'] }}
+                <h3 class="text-xl md:text-2xl capitalize md:items-center gap-6 font-medium uppercase">LAPORAN
+                    {{ $meta['nama'] }}
                 </h3>
                 <p class="text-gray-500 text-sm mt-1 flex items-center gap-1">
                     <i class="fas fa-calendar-alt text-indigo-400"></i>
@@ -27,7 +28,7 @@
         </div>
 
         <!--  Ringkasan -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
             <div class="bg-[#e4f5ff] rounded-2xl shadow-soft p-5 card-hover">
                 <div class="flex justify-between items-start">
                     <div>
@@ -53,15 +54,6 @@
                         <p class="text-2xl font-bold text-gray-800 mt-1">{{ $angka($ringkas->qty) }} Item</p>
                     </div>
                     <i class="fas fa-boxes text-amber-400 text-3xl opacity-80"></i>
-                </div>
-            </div>
-            <div class="bg-[#ebfdef] rounded-2xl shadow-soft p-5 card-hover">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <p class="text-gray-500 text-sm font-medium">{{ $meta['hari'] }}</p>
-                        <p class="text-2xl font-bold text-gray-800 mt-1">{{ $rp($hariIni) }}</p>
-                    </div>
-                    <i class="fas fa-coins text-indigo-400 text-3xl opacity-80"></i>
                 </div>
             </div>
         </div>
@@ -100,8 +92,8 @@
                     </label>
                     <select name="jenis" id="jenis"
                         class="w-full border border-gray-300 rounded-xl py-2 px-4 bg-gray-50 focus:ring-2 focus:ring-indigo-200 outline-none cursor-pointer">
-                        <option value="penjualan" @selected($jenis === 'penjualan')>Penjualan</option>
-                        <option value="masuk" @selected($jenis === 'masuk')>Barang Masuk</option>
+                        <option value="Transaksi Keluar" @selected($jenis === 'Transaksi Keluar')>Transaksi Keluar</option>
+                        <option value="Transaksi Masuk" @selected($jenis === 'Transaksi Masuk')>Transaksi Masuk</option>
                         <option value="retur" @selected($jenis === 'retur')>Retur</option>
                     </select>
                 </div>
@@ -207,17 +199,17 @@
             class="flex flex-col md:flex-row justify-between items-center gap-5 bg-white rounded-2xl shadow-soft p-4 border border-gray-100 shadow-xl">
             <div>{{ $rows->links() }}</div>
 
-            <div class="flex gap-3 flex-col md:flex-row">
-                <a href="{{ request()->fullUrlWithQuery(['export' => 1]) }}"
-                    class="bg-green-50 hover:bg-green-100 text-green-700 px-4 py-2 rounded-xl transition text-sm font-medium flex items-center justify-center gap-2 border border-green-200">
+            <div class="flex gap-3 flex-col sm:flex-row w-full md:w-auto">
+                <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}"
+                    class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-4 py-2.5 rounded-xl transition text-sm font-medium flex items-center justify-center gap-2 border border-emerald-200">
                     <i class="fas fa-file-excel"></i> Export Excel
                 </a>
-                <button type="button" onclick="window.print()"
-                    class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-xl transition text-sm font-medium flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-                    <i class="fas fa-print"></i> Print
-                </button>
+                <a href="{{ request()->fullUrlWithQuery(['export' => 'pdf']) }}" target="_blank"
+                    class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-4 py-2.5 rounded-xl transition text-sm font-medium flex items-center justify-center gap-2 border border-rose-200">
+                    <i class="fas fa-file-pdf"></i> Export PDF / Cetak
+                </a>
             </div>
         </div>
     </div>
-    @include('partials.logout.logout')  
+    @include('partials.logout.logout')
 @endsection

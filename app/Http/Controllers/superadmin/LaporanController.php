@@ -5,23 +5,21 @@ namespace App\Http\Controllers\superadmin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class LaporanController extends Controller
 {
-    /**
-     * Label tiap jenis laporan (dipakai di kartu & tabel).
-     */
     private const JENIS = [
-        'penjualan' => [
-            'nama' => 'Penjualan',
+        'Transaksi Keluar' => [
+            'nama' => 'Transaksi Keluar',
             'pihak' => 'Customer',
             'total' => 'Total Penjualan',
             'trx' => 'Total Transaksi',
             'qty' => 'Barang Terjual',
             'hari' => 'Pendapatan Hari Ini',
         ],
-        'masuk' => [
-            'nama' => 'Barang Masuk',
+        'Transaksi Masuk' => [
+            'nama' => 'Transaksi Masuk',
             'pihak' => 'Supplier',
             'total' => 'Total Pembelian',
             'trx' => 'Total Transaksi',
@@ -41,13 +39,14 @@ class LaporanController extends Controller
     public function index(Request $request)
     {
         $data = $request->validate([
-            'jenis' => 'nullable|in:penjualan,masuk,retur',
+            'jenis' => 'nullable|in:Transaksi Keluar,Transaksi Masuk,retur',
             'mulai' => 'nullable|date',
             'selesai' => 'nullable|date|after_or_equal:mulai',
             'q' => 'nullable|string|max:100',
+            'export' => 'nullable|in:excel,pdf,1',
         ]);
 
-        $jenis = $data['jenis'] ?? 'penjualan';
+        $jenis = $data['jenis'] ?? 'Transaksi Keluar';
         $mulai = $data['mulai'] ?? now()->startOfMonth()->toDateString();
         $selesai = $data['selesai'] ?? now()->toDateString();
         $q = trim($data['q'] ?? '');
@@ -67,22 +66,43 @@ class LaporanController extends Controller
             });
         });
 
-        if ($request->boolean('export')) {
-            return $this->exportCsv($filtered(), $jenis, $meta, $mulai, $selesai);
-        }
-
         $ringkas = $base()->selectRaw(
             'COUNT(DISTINCT kode) AS transaksi, COALESCE(SUM(qty), 0) AS qty, COALESCE(SUM(total), 0) AS total'
         )->first();
+
+        $detail = $filtered()->selectRaw(
+            'COUNT(DISTINCT id_produk) AS item, COALESCE(SUM(qty), 0) AS qty, COALESCE(SUM(total), 0) AS total'
+        )->first();
+
+        $exportMode = $request->query('export');
+
+        if ($exportMode === 'excel' || $exportMode === '1') {
+            return $this->exportExcel($filtered(), $detail, $jenis, $meta, $mulai, $selesai, $q);
+        }
+
+        if ($exportMode === 'pdf') {
+            $allRows = $filtered()
+                ->orderByDesc('tanggal')
+                ->orderByDesc('kode')
+                ->orderBy('produk')
+                ->get();
+
+            return view('dashboard.laporan.laporan_pdf', compact(
+                'allRows',
+                'ringkas',
+                'detail',
+                'meta',
+                'jenis',
+                'mulai',
+                'selesai',
+                'q'
+            ));
+        }
 
         $hariIni = DB::query()
             ->fromSub($this->sumber($jenis), 't')
             ->whereDate('tanggal', today())
             ->sum('total');
-
-        $detail = $filtered()->selectRaw(
-            'COUNT(DISTINCT id_produk) AS item, COALESCE(SUM(qty), 0) AS qty, COALESCE(SUM(total), 0) AS total'
-        )->first();
 
         $rows = $filtered()
             ->orderByDesc('tanggal')
@@ -94,6 +114,7 @@ class LaporanController extends Controller
         $view = auth()->user()->role === 'admin'
             ? 'dashboard.admin.laporan'
             : 'dashboard.superadmin.laporan';
+
         return view($view, compact(
             'rows',
             'ringkas',
@@ -110,7 +131,7 @@ class LaporanController extends Controller
     private function sumber(string $jenis)
     {
         return match ($jenis) {
-            'masuk' => DB::table('detail_transaksi_masuk as d')
+            'Transaksi Masuk' => DB::table('detail_transaksi_masuk as d')
                 ->join('transaksi_masuk as tm', 'tm.id_transaksi_masuk', '=', 'd.id_transaksi_masuk')
                 ->join('produk as p', 'p.id_produk', '=', 'd.id_produk')
                 ->join('supplier as s', 's.id_supplier', '=', 'tm.id_supplier')
@@ -129,7 +150,7 @@ class LaporanController extends Controller
                 ->selectRaw('r.id_retur AS kode, r.tanggal, dr.id_produk,
                     p.nama_produk AS produk, dr.jumlah_retur AS qty,
                     dr.jumlah_retur * (
-                        SELECT dm.harga_satuan FROM detail_transaksi_masuk dm
+                        SELECT dm.harga_beli FROM detail_transaksi_masuk dm
                         WHERE dm.id_transaksi_masuk = dr.id_transaksi_masuk
                           AND dm.id_produk = dr.id_produk
                         LIMIT 1
@@ -146,30 +167,31 @@ class LaporanController extends Controller
                     c.nama_customer AS pihak, a.nama AS admin, NULL AS keterangan'),
         };
     }
-    private function exportCsv($query, string $jenis, array $meta, string $mulai, string $selesai)
+
+    private function exportExcel($query, $detail, string $jenis, array $meta, string $mulai, string $selesai, string $q)
     {
-        $namaFile = "laporan-{$jenis}-{$mulai}-sd-{$selesai}.csv";
+        $slugJenis = Str::slug($meta['nama']);
+        $namaFile = "laporan-{$slugJenis}-{$mulai}-sd-{$selesai}.xls";
+        $colspan = $jenis === 'retur' ? 9 : 8;
 
-        return response()->streamDownload(function () use ($query, $jenis, $meta) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM supaya Excel membaca UTF-8
+        $rows = $query->orderByDesc('tanggal')->orderByDesc('kode')->orderBy('produk')->get();
 
-            $header = ['No', 'Kode', 'Tanggal', 'Produk', 'Qty', 'Total', $meta['pihak'], 'Admin'];
-            if ($jenis === 'retur') {
-                $header[] = 'Alasan';
-            }
-            fputcsv($out, $header, ';');
+        $html = view('dashboard.laporan.laporan_excel', compact(
+            'rows',
+            'detail',
+            'jenis',
+            'meta',
+            'mulai',
+            'selesai',
+            'q',
+            'colspan'
+        ))->render();
 
-            $no = 0;
-            foreach ($query->orderByDesc('tanggal')->orderByDesc('kode')->cursor() as $row) {
-                $line = [++$no, $row->kode, $row->tanggal, $row->produk, $row->qty, $row->total, $row->pihak, $row->admin];
-                if ($jenis === 'retur') {
-                    $line[] = $row->keterangan;
-                }
-                fputcsv($out, $line, ';');
-            }
-
-            fclose($out);
-        }, $namaFile, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$namaFile}\"",
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+        ]);
     }
 }

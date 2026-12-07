@@ -59,7 +59,7 @@ class BarangMasukController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($request, $validated) { // <-- TAMBAHKAN $request
+            DB::transaction(function () use ($request, $validated) { 
                 $idTransaksi = IdGenerator::buat('transaksi_masuk', 'id_transaksi_masuk', 'BM');
 
                 $totalKeseluruhan = 0;
@@ -67,15 +67,13 @@ class BarangMasukController extends Controller
                     $totalKeseluruhan += $item['qty'] * $item['harga'];
                 }
 
-                // --- SIMPAN FOTO INVOICE DI SINI ---
                 $pathFoto = $request->file('foto_invoice')->store('invoice_masuk', 'public');
 
-                // Simpan Header
                 TransaksiMasuk::create([
                     'id_transaksi_masuk' => $idTransaksi,
                     'tanggal' => now(),
                     'no_invoice' => $validated['no_invoice'],
-                    'foto_invoice_path' => $pathFoto, // <-- TAMBAHKAN INI
+                    'foto_invoice_path' => $pathFoto,
                     'total_harga' => $totalKeseluruhan,
                     'id_supplier' => $validated['id_supplier'],
                     'id_akun' => auth()->user()->id_akun,
