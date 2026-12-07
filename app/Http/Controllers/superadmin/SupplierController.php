@@ -18,8 +18,13 @@ class SupplierController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $supplier->getCollection()->transform(function ($item) {
+            $item->status_aktif = $item->isAktif();
+            return $item;
+        });
+
         return view('dashboard.superadmin.supplier', compact('supplier'));
-    }
+    }   
 
     public function store(Request $request)
     {
@@ -69,20 +74,26 @@ class SupplierController extends Controller
     {
         $supplier = Supplier::findOrFail($id);
 
+        if ($supplier->isAktif()) {
+            return redirect()->back()
+                ->with('error', 'Supplier tidak dapat dihapus karena masih digunakan atau tercatat dalam transaksi.');
+        }
+
         $idSupplier = $supplier->id_supplier;
         $nama = $supplier->nama_supplier;
 
         try {
             DB::transaction(function () use ($supplier, $idSupplier, $nama) {
                 $supplier->delete();
-                AuditLogger::catat('hapus_supplier', 'supplier', $idSupplier, $nama, "Menghapus supplier {$nama}");
+                AuditLogger::catat(
+                    'hapus_supplier', 'supplier', $idSupplier, $nama,
+                    "Menghapus supplier {$nama}"
+                );
             });
         } catch (\Illuminate\Database\QueryException $e) {
-            return redirect()->back()->with('error', 'Supplier masih digunakan oleh produk');
+            return redirect()->back()->with('error', 'Supplier gagal dihapus karena terikat dengan data lain');
         }
 
-        $supplier->delete();
-
         return redirect()->back()->with('success', 'Supplier berhasil dihapus');
-    }
+    }   
 }

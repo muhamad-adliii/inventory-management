@@ -1,4 +1,112 @@
 @extends('layouts.app-admin')
 
+@section('title', 'Manajemen Kategori')
+
 @section('content')
-@endsection
+
+<div class="wrapper-kategori p-6">
+
+    <!-- header -->
+    <div class="flex flex-col md:flex-row justify-between md:items-center gap-5">
+        <div class="flex flex-col gap-3">
+            <h3 class="text-header text-xl md:text-2xl capitalize font-medium">Kategori barang</h3>
+            <div class="flex capitalize font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 mr-1 text-gray-500">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6a1.125 1.125 0 0 1-1.125-1.125v-3.75ZM14.25 8.625c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v8.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-8.25ZM3.75 16.125c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-2.25Z" />
+                </svg>
+                <span class="text-gray-500">total: <span class="text-black">{{ $kategori->count() }}</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- table -->
+    <div class="flow-root mt-10">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                <div class="overflow-hidden shadow border border-gray-300 rounded-xl">
+                    <div class="flex justify-between items-center px-6 py-4">
+                        <div>
+                            <h2 class="text-base font-semibold text-gray-800">Data Kategori</h2>
+                        </div>
+                        <div class="flex">
+                            <div class="relative">
+                                <input type="text" id="searchKategori" placeholder="Search..." class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="min-w-200 md:min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="py-3.5 pl-4 pr-15 text-left text-sm font-semibold text-gray-900 sm:pl-6 w-16">NO</th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 w-28">Id Kategori</th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 w-28">Kategori</th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 w-28">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white" id="tableBody">
+                            @foreach ($kategori as $item)
+                                <tr class="barisKategori hover:bg-gray-50 transition-colors" data-nama="{{ strtolower($item->id_kategori) }}" data-alamat="{{ strtolower($item->nama_kategori ?? '') }}">
+                                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                        <span class="font-semibold">{{ $loop->iteration }}</span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-2 py-4 text-sm">
+                                        <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">
+                                            {{ $item->id_kategori }}
+                                        </span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-2 py-4 text-sm">
+                                        <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">
+                                            {{ $item->nama_kategori }}
+                                        </span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-2 py-4 text-sm">
+                                        @if ($item->status_aktif)
+                                            <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Aktif</span>
+                                        @else
+                                            <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">Tidak Aktif</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- pagination -->
+    @if (($kategori ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator && $kategori->total() > 0)
+        <div class="mt-6 flex flex-col gap-3 md:flex-row md:items-center justify-center">
+            <div class="mt-6">{{ $kategori->onEachSide(1)->links('pagination.tombol') }}</div>
+        </div>
+    @endif
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const inputSearch = document.getElementById('searchKategori');
+    const rows = document.querySelectorAll('.barisKategori');
+    inputSearch.addEventListener('input', function () {
+        const keyword = this.value.toLowerCase().trim();
+        rows.forEach(row => {
+            const nama = row.getAttribute('data-nama');
+            const alamat = row.getAttribute('data-alamat');
+            if (nama.includes(keyword) || alamat.includes(keyword)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+});
+</script>
+
+@endsection   

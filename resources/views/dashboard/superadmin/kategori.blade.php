@@ -70,6 +70,7 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 w-28">
                                         Kategori
                                     </th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 w-28"> Status </th>   
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 w-20">
                                         Aksi
                                     </th>
@@ -96,6 +97,13 @@
                                                 {{ $item->nama_kategori }}
                                             </span>
                                         </td>
+                                        <td class="whitespace-nowrap px-2 py-4 text-sm">
+                                            @if ($item->status_aktif)
+                                                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Aktif</span>
+                                            @else
+                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">Tidak Aktif</span>
+                                            @endif
+                                        </td>   
                                         <td class="whitespace-nowrap px-3 py-4 text-sm">
                                             <div class="flex items-center gap-2 ">
                                                 <button data-modal-target="editBarangModal{{ $item->id_kategori }}"

@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Helpers\IdGenerator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use App\Services\AuditLogger;
 
 class CustomerController extends Controller
 {
@@ -56,14 +57,28 @@ class CustomerController extends Controller
 
     public function destroy(string $id)
     {
-        $customer = Customer::withCount('transaksiKeluar')->findOrFail($id);
+        $customer = Customer::findOrFail($id);
 
-        if ($customer->transaksi_keluar_count > 0) {
-            return redirect()->back()->with('error', 'Customer sudah memiliki transaksi, tidak dapat dihapus');
+        if ($customer->transaksiKeluar()->exists()) {
+            return redirect()->back()
+                ->with('error', 'Customer tidak dapat dihapus karena tercatat dalam transaksi keluar.');
         }
 
-        $customer->delete();
+        $idCustomer = $customer->id_customer;
+        $nama = $customer->nama_customer;
+
+        try {
+            DB::transaction(function () use ($customer, $idCustomer, $nama) {
+                $customer->delete();
+                AuditLogger::catat(
+                    'hapus_customer', 'customer', $idCustomer, $nama,
+                    "Menghapus customer {$nama}"
+                );
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->back()->with('error', 'Customer gagal dihapus karena terikat dengan data lain');
+        }
 
         return redirect()->back()->with('success', 'Customer berhasil dihapus');
-    }
+    }   
 }

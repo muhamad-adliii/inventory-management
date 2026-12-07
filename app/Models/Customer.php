@@ -17,4 +17,8 @@ class Customer extends Model
     {
         return $this->hasMany(TransaksiKeluar::class, 'id_customer', 'id_customer');
     }
+    public function isAktif(): bool
+    {
+        return $this->transaksiKeluar()->exists();
+    }   
 }

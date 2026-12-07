@@ -17,4 +17,12 @@ class Supplier extends Model
     {
         return $this->hasMany(Produk::class, 'id_supplier', 'id_supplier');
     }
+    public function isAktif(): bool
+    {
+        // Masih punya produk
+        if ($this->produk()->exists()) return true;
+
+        // Ada di transaksi masuk (retur juga lewat sini)
+        return \App\Models\TransaksiMasuk::where('id_supplier', $this->id_supplier)->exists();
+    }   
 }

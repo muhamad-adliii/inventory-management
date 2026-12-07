@@ -26,4 +26,10 @@ class Produk extends Model
     {
         return $this->belongsTo(Supplier::class, 'id_supplier', 'id_supplier');
     }
+    public function isAktif(): bool
+    {
+        return \App\Models\DetailTransaksiMasuk::where('id_produk', $this->id_produk)->exists()
+            || \App\Models\DetailTransaksiKeluar::where('id_produk', $this->id_produk)->exists()
+            || \App\Models\DetailRetur::where('id_produk', $this->id_produk)->exists();
+    }   
 }

@@ -16,16 +16,24 @@ class ProdukController extends Controller
 {
     public function index()
     {
-        $produk = Produk::with(['kategori', 'supplier'])->orderBy('id_produk', 'asc')->get();
-        $kategori = Kategori::all();
-        $supplier = Supplier::all();
+        $produk = Produk::with(['kategori', 'supplier'])
+            ->orderBy('id_produk', 'asc')
+            ->paginate(12)
+            ->withQueryString();
+
+        $kategori = \App\Models\Kategori::all();
+        $supplier = \App\Models\Supplier::all(); // <-- TAMBAH INI
+
+        $produk->getCollection()->transform(function ($item) {
+            $item->status_aktif = $item->isAktif();
+            return $item;
+        });
 
         $view = auth()->user()->role === 'admin'
-            ? 'dashboard.admin.produk'
-            : 'dashboard.superadmin.produk';
-
-        return view($view, compact('produk', 'kategori', 'supplier'));
-    }
+                    ? 'dashboard.admin.produk'
+                    : 'dashboard.superadmin.produk';
+        return view($view, compact('produk', 'kategori', 'supplier')); // <-- TAMBAH 'supplier'
+    }   
 
     public function store(Request $request)
     {
@@ -125,8 +133,9 @@ class ProdukController extends Controller
     {
         $produk = Produk::findOrFail($id);
 
-        if ($produk->stok > 0) {
-            return redirect()->back()->with('error', 'Produk dengan stok tersedia tidak dapat dihapus');
+        if ($produk->isAktif()) {
+            return redirect()->back()
+                ->with('error', 'Produk tidak dapat dihapus karena tercatat dalam transaksi masuk, keluar, atau retur.');
         }
 
         $idProduk = $produk->id_produk;
@@ -135,12 +144,15 @@ class ProdukController extends Controller
         try {
             DB::transaction(function () use ($produk, $idProduk, $nama) {
                 $produk->delete();
-                AuditLogger::catat('hapus_produk', 'produk', $idProduk, $nama, "Menghapus produk {$nama}");
+                AuditLogger::catat(
+                    'hapus_produk', 'produk', $idProduk, $nama,
+                    "Menghapus produk {$nama}"
+                );
             });
         } catch (\Illuminate\Database\QueryException $e) {
-            return redirect()->back()->with('error', 'Produk sudah dipakai di transaksi, tidak dapat dihapus');
+            return redirect()->back()->with('error', 'Produk gagal dihapus karena terikat dengan data lain');
         }
 
         return redirect()->back()->with('success', 'Produk berhasil dihapus');
-    }
+    }   
 }

@@ -14,11 +14,17 @@ class KategoriController extends Controller
     public function index()
     {
         $kategori = Kategori::withCount('produk')
-        ->orderBy('id_kategori', 'asc')
-        ->paginate(10)
-        ->withQueryString();
+            ->orderBy('id_kategori', 'asc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $kategori->getCollection()->transform(function ($item) {
+            $item->status_aktif = $item->isAktif();
+            return $item; // <-- TAMBAH INI
+        });
+
         return view('dashboard.superadmin.kategori', compact('kategori'));
-    }
+    }      
 
     public function store(Request $request)
     {
@@ -70,13 +76,44 @@ class KategoriController extends Controller
         return redirect()->back()->with('success', 'Kategori berhasil diperbarui');
     }
 
+    // public function destroy(string $id)
+    // {
+    //     $kategori = Kategori::findOrFail($id);
+
+    //     if ($kategori->produk()->exists()) {
+    //         return redirect()->back()->with('error', 'Kategori masih digunakan oleh produk');
+    //     }
+
+    //     $idKategori = $kategori->id_kategori;
+    //     $nama = $kategori->nama_kategori;
+
+    //     try {
+    //         DB::transaction(function () use ($kategori, $idKategori, $nama) {
+    //             $kategori->delete();
+
+    //             // TAMBAHKAN AUDIT LOGGER
+    //             AuditLogger::catat(
+    //                 'hapus_kategori',
+    //                 'kategori',
+    //                 $idKategori,
+    //                 $nama,
+    //                 "Menghapus kategori {$nama}"
+    //             );
+    //         });
+    //     } catch (\Illuminate\Database\QueryException $e) {
+    //         return redirect()->back()->with('error', 'Kategori gagal dihapus karena terikat dengan data lain');
+    //     }
+
+    //     return redirect()->back()->with('success', 'Kategori berhasil dihapus');
+    // }
     public function destroy(string $id)
     {
         $kategori = Kategori::findOrFail($id);
 
-        if ($kategori->produk()->exists()) {
-            return redirect()->back()->with('error', 'Kategori masih digunakan oleh produk');
-        }
+            if ($kategori->isAktif()) {
+                return redirect()->back()
+                    ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan atau tercatat dalam transaksi.');
+            }
 
         $idKategori = $kategori->id_kategori;
         $nama = $kategori->nama_kategori;
@@ -84,20 +121,16 @@ class KategoriController extends Controller
         try {
             DB::transaction(function () use ($kategori, $idKategori, $nama) {
                 $kategori->delete();
-
-                // TAMBAHKAN AUDIT LOGGER
                 AuditLogger::catat(
-                    'hapus_kategori',
-                    'kategori',
-                    $idKategori,
-                    $nama,
+                    'hapus_kategori', 'kategori', $idKategori, $nama,
                     "Menghapus kategori {$nama}"
                 );
             });
         } catch (\Illuminate\Database\QueryException $e) {
-            return redirect()->back()->with('error', 'Kategori gagal dihapus karena terikat dengan data lain');
+            return redirect()->back()
+                ->with('error', 'Kategori gagal dihapus karena terikat dengan data lain');
         }
 
         return redirect()->back()->with('success', 'Kategori berhasil dihapus');
-    }
+    }   
 }

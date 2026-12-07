@@ -158,14 +158,20 @@
                                         </p>
 
                                         <!-- Info Harga & Stok -->
-                                        <div class="flex justify-between items-center mb-4">
-                                            <div class="text-xl font-extrabold text-blue-600">
-                                                Rp {{ number_format($item->harga_jual, 0, ',', '.') }}
-                                            </div>
-                                            <div class="text-sm font-medium text-gray-700 bg-gray-100 px-2 py-1 rounded">
-                                                Stok: {{ $item->stok }} {{ $item->satuan }}
-                                            </div>
+                                        <!-- Info Harga & Stok -->
+                                        <div class="flex justify-between items-center mb-2">
+                                            <div class="text-xl font-extrabold text-blue-600"> Rp {{ number_format($item->harga_jual, 0, ',', '.') }} </div>
+                                            <div class="text-sm font-medium text-gray-700 bg-gray-100 px-2 py-1 rounded"> Stok: {{ $item->stok }} {{ $item->satuan }} </div>
                                         </div>
+
+                                        <!-- Badge Status -->
+                                        <div class="mb-4">
+                                            @if ($item->status_aktif)
+                                                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Aktif</span>
+                                            @else
+                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">Tidak Aktif</span>
+                                            @endif
+                                        </div>   
 
                                         <!-- Footer Card (Rak & Supplier) -->
                                         <div class="border-t border-gray-100 pt-3 flex flex-col gap-1 text-xs text-gray-500">

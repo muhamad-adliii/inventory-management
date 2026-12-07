@@ -22,4 +22,17 @@ class Kategori extends Model
     {
         return $this->hasMany(Produk::class, 'id_kategori', 'id_kategori');
     }
+    public function isAktif(): bool
+    {
+        // Masih punya produk → Aktif (gak bisa dihapus, FK constraint)
+        if ($this->produk()->exists()) return true;
+
+        // Gak punya produk, cek riwayat transaksi
+        $produkIds = $this->produk()->pluck('id_produk');
+        if ($produkIds->isEmpty()) return false;
+
+        return \App\Models\DetailTransaksiMasuk::whereIn('id_produk', $produkIds)->exists()
+            || \App\Models\DetailTransaksiKeluar::whereIn('id_produk', $produkIds)->exists()
+            || \App\Models\DetailRetur::whereIn('id_produk', $produkIds)->exists();
+    }         
 }
