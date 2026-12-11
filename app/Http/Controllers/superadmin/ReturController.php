@@ -53,33 +53,37 @@ class ReturController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($request, $validated) {
+            $isSuperadmin = auth()->user()->role === 'superadmin';
+
+            DB::transaction(function () use ($request, $validated, $isSuperadmin) {
                 // 1. Upload Gambar
                 $path = null;
                 if ($request->hasFile('dokumentasi')) {
                     $path = $request->file('dokumentasi')->store('retur', 'public');
                 }
 
-                // 2. Simpan Header
+                // 2. Simpan Header (Superadmin langsung approved, Admin pending)
                 $idRetur = IdGenerator::buat('retur', 'id_retur', 'RTR');
                 Retur::create([
                     'id_retur' => $idRetur,
                     'tanggal' => now(),
                     'alasan' => $validated['alasan'],
                     'dokumentasi_path' => $path,
-                    'status_retur' => 'pending',
+                    'status_retur' => $isSuperadmin ? 'approved' : 'pending',
                     'id_akun' => auth()->user()->id_akun,
                 ]);
 
-                // 3. Simpan Detail
+                // 3. Simpan Detail & Potong Stok jika Superadmin
                 foreach ($validated['id_produk'] as $index => $idProduk) {
                     $qtyRetur = (int) $validated['jumlah_retur'][$index];
 
                     if ($qtyRetur > 0) {
-                        $produk = Produk::find($idProduk);
+                        $produk = Produk::whereKey($idProduk)->lockForUpdate()->firstOrFail();
+
                         if ($qtyRetur > $produk->stok) {
                             throw new \Exception("Jumlah retur {$produk->nama_produk} melebihi stok ({$produk->stok})");
                         }
+
                         DetailRetur::create([
                             'id_detail_retur' => IdGenerator::buat('detail_retur', 'id_detail_retur', 'DTR'),
                             'id_retur' => $idRetur,
@@ -87,23 +91,34 @@ class ReturController extends Controller
                             'id_transaksi_masuk' => $validated['id_transaksi_masuk'],
                             'jumlah_retur' => $qtyRetur,
                         ]);
+
+                        // Langsung kurangi stok jika diajukan oleh superadmin
+                        if ($isSuperadmin) {
+                            $produk->decrement('stok', $qtyRetur);
+                        }
                     }
                 }
+
+                $keteranganLog = $isSuperadmin
+                    ? "Retur {$idRetur} diajukan & otomatis disetujui oleh superadmin untuk transaksi masuk {$validated['id_transaksi_masuk']}"
+                    : "Retur {$idRetur} diajukan oleh " . auth()->user()->role . " untuk transaksi masuk {$validated['id_transaksi_masuk']}";
 
                 AuditLogger::catat(
                     'retur',
                     'retur',
                     $idRetur,
                     null,
-                    "Retur {$idRetur} diajukan oleh " . auth()->user()->role
-                    . " untuk transaksi masuk {$validated['id_transaksi_masuk']}"
+                    $keteranganLog
                 );
             });
 
-            return redirect()->back()->with('success', 'Retur berhasil diajukan & stok telah dikoreksi');
+            $pesan = $isSuperadmin
+                ? 'Retur berhasil diajukan, otomatis disetujui, dan stok telah dikurangi.'
+                : 'Retur berhasil diajukan dan menunggu persetujuan Superadmin.';
+
+            return redirect()->back()->with('success', $pesan);
 
         } catch (\Exception $e) {
-            // INI PENTING: Biar lo tau error aslinya apa
             return redirect()->back()->with('error', 'Gagal memproses retur: ' . $e->getMessage())->withInput();
         }
     }
@@ -122,6 +137,11 @@ class ReturController extends Controller
                     throw new \Exception('Retur ini sudah diproses sebelumnya.');
                 }
 
+                // Mencegah user menyetujui/menolak pengajuannya sendiri
+                if ($retur->id_akun === auth()->user()->id_akun) {
+                    throw new \Exception('Anda tidak dapat menyetujui atau menolak pengajuan retur Anda sendiri.');
+                }
+
                 if ($request->status === 'approved') {
                     foreach ($retur->detailRetur as $detail) {
                         $produk = Produk::whereKey($detail->id_produk)->lockForUpdate()->firstOrFail();
@@ -135,7 +155,6 @@ class ReturController extends Controller
                         $produk->decrement('stok', $detail->jumlah_retur);
                     }
                 }
-                // rejected: stok tidak berubah, karena belum pernah dikurangi
 
                 $retur->update(['status_retur' => $request->status]);
 

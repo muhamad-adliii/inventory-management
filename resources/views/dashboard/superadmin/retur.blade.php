@@ -26,78 +26,86 @@
             </button>
         </div>
 
-        {{-- ===== TAB 1: FORM ===== --}}
-        <div id="formSection" class="tab-section mt-6 bg-white rounded-2xl shadow p-6">
-            <form action="{{ route('retur.store') }}" method="POST" enctype="multipart/form-data" id="formRetur">
-                @csrf
+        {{-- ===== TAB 1: FORM INPUT & APPROVAL PENGAJUAN ADMIN ===== --}}
+        <div id="formSection" class="tab-section mt-6 space-y-6">
+            <div class="bg-white rounded-2xl shadow p-6">
+                <form action="{{ route('retur.store') }}" method="POST" enctype="multipart/form-data" id="formRetur">
+                    @csrf
 
-                <div class="flex flex-col gap-2 mb-6">
-                    <label class="text-sm text-gray-600">Pilih ID Transaksi Masuk :</label>
-                    <select id="selectTransaksi" name="id_transaksi_masuk" required
-                        class="w-full md:w-1/2 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
-                        <option value="">-- Pilih Transaksi --</option>
-                        @foreach ($transaksiMasuk as $tm)
-                            <option value="{{ $tm->id_transaksi_masuk }}">
-                                {{ $tm->id_transaksi_masuk }} ({{ $tm->supplier->nama_supplier ?? '-' }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div id="areaDetail" class="hidden border-t border-gray-200 pt-6">
-                    <dl class="grid grid-cols-[9rem_1fr] gap-y-1.5 text-sm text-gray-800 mb-6">
-                        <dt>Supplier</dt>
-                        <dd id="detailSupplier">: -</dd>
-                        <dt>Petugas</dt>
-                        <dd id="detailPetugas">: -</dd>
-                        <dt>Tanggal</dt>
-                        <dd id="detailTanggal">: -</dd>
-                    </dl>
-
-                    <h3 class="text-sm font-semibold text-gray-800 mb-3">Pilih Barang yang Diretur:</h3>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full text-sm">
-                            <thead>
-                                <tr class="text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200">
-                                    <th class="py-3 px-2 text-left">Produk</th>
-                                    <th class="py-3 px-2 text-left">Qty Masuk</th>
-                                    <th class="py-3 px-2 text-left">Stok Saat Ini</th>
-                                    <th class="py-3 px-2 text-left">Jumlah Retur</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbodyDetail"></tbody>
-                        </table>
+                    <div class="flex flex-col gap-2 mb-6">
+                        <label class="text-sm text-gray-600">Pilih ID Transaksi Masuk :</label>
+                        <select id="selectTransaksi" name="id_transaksi_masuk" required
+                            class="w-full md:w-1/2 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Pilih Transaksi --</option>
+                            @foreach ($transaksiMasuk as $tm)
+                                <option value="{{ $tm->id_transaksi_masuk }}">
+                                    {{ $tm->id_transaksi_masuk }} ({{ $tm->supplier->nama_supplier ?? '-' }})
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 border-t border-gray-200 pt-6">
-                        <div class="flex flex-col gap-2">
-                            <label class="text-sm text-gray-600">Alasan Retur :</label>
-                            <textarea name="alasan" required rows="3" placeholder="Contoh: Barang rusak saat pengiriman"
-                                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500"></textarea>
+                    <div id="areaDetail" class="hidden border-t border-gray-200 pt-6">
+                        <dl class="grid grid-cols-[9rem_1fr] gap-y-1.5 text-sm text-gray-800 mb-6">
+                            <dt>Supplier</dt>
+                            <dd id="detailSupplier">: -</dd>
+                            <dt>Petugas</dt>
+                            <dd id="detailPetugas">: -</dd>
+                            <dt>Tanggal</dt>
+                            <dd id="detailTanggal">: -</dd>
+                        </dl>
+
+                        <h3 class="text-sm font-semibold text-gray-800 mb-3">Pilih Barang yang Diretur:</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-sm">
+                                <thead>
+                                    <tr class="text-xs uppercase tracking-wider text-gray-700 border-b border-gray-200">
+                                        <th class="py-3 px-2 text-left">Produk</th>
+                                        <th class="py-3 px-2 text-left">Qty Masuk</th>
+                                        <th class="py-3 px-2 text-left">Stok Saat Ini</th>
+                                        <th class="py-3 px-2 text-left">Jumlah Retur</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyDetail"></tbody>
+                            </table>
                         </div>
-                        <div class="flex flex-col gap-2">
-                            <label class="text-sm text-gray-600">Dokumentasi (Foto Bukti) :</label>
-                            <input type="file" name="dokumentasi" accept="image/*"
-                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-800 file:px-3 file:py-1 file:text-white">
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 border-t border-gray-200 pt-6">
+                            <div class="flex flex-col gap-2">
+                                <label class="text-sm text-gray-600">Alasan Retur :</label>
+                                <textarea name="alasan" required rows="3" placeholder="Contoh: Barang rusak saat pengiriman"
+                                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <label class="text-sm text-gray-600">Dokumentasi (Foto Bukti) :</label>
+                                <input type="file" name="dokumentasi" accept="image/*"
+                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-800 file:px-3 file:py-1 file:text-white">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end mt-6">
+                            <button type="submit"
+                                class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md cursor-pointer">
+                                Ajukan Retur
+                            </button>
                         </div>
                     </div>
+                </form>
+            </div>
 
-                    <div class="flex justify-end mt-6">
-                        <button type="submit"
-                            class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md">
-                            Ajukan Retur
-                        </button>
-                    </div>
-                </div>
-            </form>
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden p-6">
+            {{-- Tabel Persetujuan Pengajuan Retur dari Admin --}}
+            <div class="bg-white rounded-2xl shadow overflow-hidden p-6">
+                <h4 class="text-sm font-semibold text-gray-800 uppercase tracking-wider mb-4">
+                    Persetujuan Pengajuan Retur (Admin)
+                </h4>
                 <div class="overflow-x-auto">
                     <table class="min-w-250 md:min-w-full">
                         <thead>
-                            <tr class="text-xs uppercase tracking-wider text-gray-800">
+                            <tr class="text-xs uppercase tracking-wider text-gray-800 border-b border-gray-200">
                                 <th class="px-4 py-3 text-left font-semibold">No</th>
                                 <th class="px-4 py-3 text-left font-semibold">ID Retur</th>
                                 <th class="px-4 py-3 text-left font-semibold">Tanggal</th>
+                                <th class="px-4 py-3 text-left font-semibold">Pengaju</th>
                                 <th class="px-4 py-3 text-left font-semibold">Jumlah Barang</th>
                                 <th class="px-4 py-3 text-left font-semibold">Alasan</th>
                                 <th class="px-4 py-3 text-left font-semibold">Status</th>
@@ -109,11 +117,12 @@
                                                     <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
                                                         <td class="px-4 py-4">{{ $loop->iteration }}</td>
                                                         <td class="px-4 py-4">{{ $r->id_retur }}</td>
-                                                        <td class="px-4 py-4"> {{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y H:i') }}</td>
+                                                        <td class="px-4 py-4">{{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y H:i') }}</td>
+                                                        <td class="px-4 py-4">{{ $r->akun->nama ?? '-' }}</td>
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {{ match ($r->status_retur) {
+                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -122,7 +131,7 @@
                                                         </td>
                                                         <td class="px-4 py-4 w-px whitespace-nowrap">
                                                             <div class="flex justify-center gap-2">
-                                                                @if ($r->status_retur === 'pending')
+                                                                @if ($r->status_retur === 'pending' && $r->id_akun !== auth()->user()->id_akun)
                                                                     <button type="button" data-aksi="approved" data-id="{{ $r->id_retur }}"
                                                                         data-url="{{ route('retur.update_status', $r->id_retur) }}"
                                                                         class="btn-aksi-retur px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded cursor-pointer">
@@ -133,14 +142,15 @@
                                                                         class="btn-aksi-retur px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded cursor-pointer">
                                                                         Reject
                                                                     </button>
+                                                                @else
+                                                                    <span class="text-xs text-gray-400">-</span>
                                                                 @endif
                                                             </div>
                                                         </td>
                                                     </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">Belum ada data retur.
-                                    </td>
+                                    <td colspan="8" class="px-4 py-6 text-center text-gray-500">Belum ada data retur.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -149,14 +159,14 @@
             </div>
         </div>
 
+        {{-- ===== TAB 2: DATA RETUR & DETAIL ===== --}}
         <div id="listSection" class="tab-section hidden mt-6">
             <div class="bg-white rounded-lg shadow-lg overflow-hidden p-6">
                 <div class="flex flex-wrap gap-4 flex-1">
-                    <!-- Filter Supplier -->
+                    <!-- Filter ID Retur -->
                     <div class="flex flex-col gap-2">
-                        <label for="supplier" class="text-sm text-gray-500">Cari Berdasarkan (ID Retur)</label>
+                        <label for="searchRetur" class="text-sm text-gray-500">Cari Berdasarkan (ID Retur)</label>
                         <input type="text" id="searchRetur" name="supplier" placeholder="Search..."
-                            placeholder="Nama Pengirim"
                             class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
@@ -177,7 +187,7 @@
                 <div class="overflow-x-auto mt-8">
                     <table class="min-w-250 md:min-w-full">
                         <thead>
-                            <tr class=" text-xs uppercase tracking-wider text-gray-800">
+                            <tr class="text-xs uppercase tracking-wider text-gray-800">
                                 <th class="px-4 py-3 text-left font-semibold">No</th>
                                 <th class="px-4 py-3 text-left font-semibold">ID Retur</th>
                                 <th class="px-4 py-3 text-left font-semibold">Tanggal</th>
@@ -194,11 +204,11 @@
                                                         data-tgl="{{ \Carbon\Carbon::parse($r->tanggal)->format('Y-m-d') }}">
                                                         <td class="px-4 py-4">{{ $loop->iteration }}</td>
                                                         <td class="px-4 py-4">{{ $r->id_retur }}</td>
-                                                        <td class="px-4 py-4"> {{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y H:i') }}</td>
+                                                        <td class="px-4 py-4">{{ \Carbon\Carbon::parse($r->tanggal)->format('d-m-Y H:i') }}</td>
                                                         <td class="px-4 py-4">{{ $r->detailRetur->sum('jumlah_retur') }}</td>
                                                         <td class="px-4 py-4">{{ Str::limit($r->alasan, 30) }}</td>
                                                         <td class="px-4 py-4 uppercase text-xs font-bold
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {{ match ($r->status_retur) {
+                                                                    {{ match ($r->status_retur) {
                                     'approved' => 'text-green-600',
                                     'rejected' => 'text-red-600',
                                     default => 'text-yellow-600',
@@ -225,6 +235,7 @@
             </div>
         </div>
 
+        {{-- ===== DETAIL RETUR ===== --}}
         @foreach ($retur as $r)
             @php
                 $first = $r->detailRetur->first();
@@ -261,7 +272,7 @@
                             <dd>: {{ $r->alasan }}</dd>
                             <dt>Status</dt>
                             <dd class="uppercase text-xs font-bold
-                                                                                                                                                                                                                                        {{ match ($r->status_retur) {
+                                        {{ match ($r->status_retur) {
                 'approved' => 'text-green-600',
                 'rejected' => 'text-red-600',
                 default => 'text-yellow-600',
@@ -316,7 +327,7 @@
 
             function filterRetur() {
                 const keyword = inputSearch.value.toLowerCase().trim();
-                const awal = tglAwal.value;   // YYYY-MM-DD
+                const awal = tglAwal.value;
                 const akhir = tglAkhir.value;
 
                 rows.forEach(row => {

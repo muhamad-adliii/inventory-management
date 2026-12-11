@@ -14,6 +14,7 @@
 
         @if (session('success'))
             <div class="mt-4 p-3 rounded-lg bg-green-100 text-green-700 text-sm">{{ session('success') }}</div>
+            <script>sessionStorage.removeItem('keranjangTM');</script>
         @endif
         @if (session('error'))
             <div class="mt-4 p-3 rounded-lg bg-red-100 text-red-700 text-sm">{{ session('error') }}</div>
@@ -163,7 +164,7 @@
                         <dt>Tanggal Transaksi</dt>
                         <dd id="detailTanggal">: -</dd>
                         <!-- <dt>Bukti Invoice</dt>
-                                            <dd id="detailFoto">: -</dd> -->
+                                                                    <dd id="detailFoto">: -</dd> -->
                     </dl>
 
                     <!-- detail barang -->
@@ -206,17 +207,17 @@
                     <div class="flex flex-col gap-2 min-w-0">
                         <!-- <label for="id_supplier_masuk" class="text-l text-gray-600">Supplier</label> -->
                         <!-- <select id="id_supplier_masuk" name="id_supplier" required
-                            class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">-- Pilih Supplier --</option>
-                            @foreach ($supplier as $s)
-                                <option value="{{ $s->id_supplier }}">{{ $s->nama_supplier }}</option>
-                            @endforeach
-                        </select> -->
+                                                    class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                                    <option value="">-- Pilih Supplier --</option>
+                                                    @foreach ($supplier as $s)
+                                                        <option value="{{ $s->id_supplier }}">{{ $s->nama_supplier }}</option>
+                                                    @endforeach
+                                                </select> -->
                         <label for="id_supplier_masuk" class="text-l text-gray-600">Supplier</label>
                         <select id="id_supplier" name="id_supplier" required
                             class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">-- Pilih Supplier --</option>
-                            @foreach ($supplier as $s)
+                            @foreach ($supplier ?? [] as $s)
                                 <option value="{{ $s->id_supplier }}">{{ $s->nama_supplier }}</option>
                             @endforeach
                         </select>
@@ -239,19 +240,19 @@
                 <div class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-3 md:gap-4 items-end mt-8">
                     <div class="col-span-2 md:col-span-6 xl:col-span-5 flex flex-col gap-2 min-w-0">
                         <!-- <label for="inProduk" class="text-l text-gray-600">Produk</label>
-                        <select id="inProduk"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">Pilih Produk</option>
-                            @foreach ($produk ?? [] as $p)
-                                <option value="{{ $p->id_produk }}">{{ $p->nama_produk }}</option>
-                            @endforeach
-                        </select> -->
+                                                <select id="inProduk"
+                                                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                                    <option value="">Pilih Produk</option>
+                                                    @foreach ($produk ?? [] as $p)
+                                                        <option value="{{ $p->id_produk }}">{{ $p->nama_produk }}</option>
+                                                    @endforeach
+                                                </select> -->
                         <label for="inProduk" class="text-l text-gray-600">Produk</label>
                         <select id="inProduk"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">Pilih Produk</option>
                             @foreach ($produk as $p)
-                                <option value="{{ $p->id_produk }}" data-supplier="{{ $p->id_supplier }}" hidden disabled>
+                                <option value="{{ $p->id_produk }}" data-supplier="{{ $p->id_supplier }}">
                                     {{ $p->nama_produk }}
                                 </option>
                             @endforeach
@@ -327,6 +328,27 @@
                 @endif
             </div>
         @endif
+
+        <!-- POP UP: konfirmasi ganti supplier -->
+        <div id="modalGantiSupplier" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4"
+            role="dialog" aria-modal="true" aria-labelledby="judulGantiSupplier">
+            <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+                <h3 id="judulGantiSupplier" class="text-lg font-medium text-gray-900">Ganti supplier?</h3>
+                <p class="mt-2 text-sm text-gray-600">
+                    Mengganti supplier akan mengosongkan daftar barang. Lanjutkan?
+                </p>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" id="btnBatalGanti"
+                        class="px-4 py-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" id="btnLanjutGanti"
+                        class="px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 cursor-pointer">
+                        Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
 
         @include('partials.barang_masuk.edit')
         @include('partials.barang_masuk.hapus')
