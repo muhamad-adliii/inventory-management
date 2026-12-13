@@ -48,8 +48,8 @@ class ReturController extends Controller
             'dokumentasi' => 'nullable|image|max:2048',
             'id_produk' => 'required|array|min:1',
             'id_produk.*' => 'required|exists:produk,id_produk',
-            'jumlah_retur' => 'required|array|min:1',
-            'jumlah_retur.*' => 'required|integer|min:1',
+            'jumlah_retur' => 'required|array|min:0',
+            'jumlah_retur.*' => 'required|integer|min:0',
         ]);
 
         try {
@@ -107,13 +107,13 @@ class ReturController extends Controller
                     'retur',
                     'retur',
                     $idRetur,
-                    null,
+                    $idRetur,
                     $keteranganLog
                 );
             });
 
             $pesan = $isSuperadmin
-                ? 'Retur berhasil diajukan, otomatis disetujui, dan stok telah dikurangi.'
+                ? 'Retur berhasil dan stok telah dikurangi.'
                 : 'Retur berhasil diajukan dan menunggu persetujuan Superadmin.';
 
             return redirect()->back()->with('success', $pesan);
@@ -162,7 +162,7 @@ class ReturController extends Controller
                     'retur',
                     'retur',
                     $retur->id_retur,
-                    null,
+                    $idRetur,
                     "Retur {$retur->id_retur} " . ($request->status === 'approved' ? 'disetujui' : 'ditolak')
                 );
             });

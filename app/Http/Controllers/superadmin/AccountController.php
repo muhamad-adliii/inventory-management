@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Services\AuditLogger; 
 
 class AccountController extends Controller
 {
@@ -39,44 +40,65 @@ class AccountController extends Controller
             'role' => ['required', Rule::in(['admin', 'superadmin'])],
         ]);
 
-        // superadmin => SADM001, admin => ADM001
         $prefix = $validated['role'] === 'superadmin' ? 'SADM' : 'ADM';
 
         DB::transaction(function () use ($validated, $prefix) {
-            Akun::create([
+            $akun = Akun::create([
                 'id_akun' => IdGenerator::buat('akun', 'id_akun', $prefix),
                 'nama' => $validated['nama'],
                 'username' => $validated['username'],
                 'password' => Hash::make($validated['password']),
                 'role' => $validated['role'],
             ]);
+
+            AuditLogger::catat(
+                'tambah_akun',
+                'akun',
+                $akun->id_akun,
+                $akun->nama,
+                "Menambah akun {$akun->nama} ({$akun->role})"
+            );
         });
 
         return redirect()->route('akun.index')->with('success', 'Akun berhasil ditambahkan.');
-    }
+    }   
 
     public function update(Request $request, string $id)
     {
         $akun = Akun::findOrFail($id);
-
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
             'username' => ['required', 'string', 'max:50', Rule::unique('akun', 'username')->ignore($akun->id_akun, 'id_akun')],
             'password' => 'nullable|string|min:8',
         ]);
 
+        $namaLama = $akun->nama;
         $akun->nama = $validated['nama'];
         $akun->username = $validated['username'];
 
-        // Password hanya diganti kalau diisi. Role tidak bisa diubah karena ID (ADM/SADM) bergantung padanya.
         if (!empty($validated['password'])) {
             $akun->password = Hash::make($validated['password']);
         }
-
         $akun->save();
 
+        $pesan = ($namaLama !== $akun->nama)
+            ? "Mengubah akun dari '{$namaLama}' menjadi '{$akun->nama}'"
+            : "Memperbarui data akun {$akun->nama}";
+
+        if (!empty($validated['password'])) {
+            $pesan .= " (password direset)";
+        }
+
+        AuditLogger::catat(
+            'edit_akun',
+            'akun',
+            $akun->id_akun,
+            $akun->nama,
+            $pesan
+        );
+
         return redirect()->route('akun.index')->with('success', 'Akun berhasil diperbarui.');
-    }
+    }   
 
     public function destroy(string $id)
     {
@@ -86,8 +108,20 @@ class AccountController extends Controller
             return back()->with('error', 'Akun yang sedang digunakan tidak dapat dihapus.');
         }
 
+        $idAkun = $akun->id_akun;
+        $nama = $akun->nama;
+        $role = $akun->role;
+
         $akun->delete();
 
+        AuditLogger::catat(
+            'hapus_akun',
+            'akun',
+            $idAkun,
+            $nama,
+            "Menghapus akun {$nama} ({$role})"
+        );
+
         return redirect()->route('akun.index')->with('success', 'Akun berhasil dihapus.');
-    }
+    }   
 }

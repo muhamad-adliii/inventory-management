@@ -1,4 +1,4 @@
-@extends('layouts.app-superadmin')
+@extends('layouts.app-admin')
 
 @section('content')
     <style>
@@ -64,7 +64,7 @@
                     </div>
 
                     <!-- Tombol Aksi -->
-                    <div class="flex items-center gap-4 pb-1 pr-4">
+                    <!-- <div class="flex items-center gap-4 pb-1 pr-4">
                         <button type="submit"
                             class="cursor-pointer p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition"
                             aria-label="Cari">
@@ -77,7 +77,7 @@
                             class="px-5 py-1.5 border border-red-300 text-red-700 text-xs rounded-full cursor-pointer hover:bg-red-50">
                             Reset
                         </a>
-                    </div>
+                    </div> -->
                 </form>
 
                 <!-- TABEL -->
@@ -159,6 +159,8 @@
                         <dd id="detailJumlah">: -</dd>
                         <dt>Total Harga</dt>
                         <dd id="detailTotal">: -</dd>
+                        <dt>No. Invoice</dt>
+                        <dd id="detailInvoice">: -</dd>
                         <dt>Petugas</dt>
                         <dd id="detailPetugas">: -</dd>
                         <dt>Tanggal Transaksi</dt>

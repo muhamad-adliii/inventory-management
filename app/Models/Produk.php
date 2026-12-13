@@ -31,5 +31,19 @@ class Produk extends Model
         return \App\Models\DetailTransaksiMasuk::where('id_produk', $this->id_produk)->exists()
             || \App\Models\DetailTransaksiKeluar::where('id_produk', $this->id_produk)->exists()
             || \App\Models\DetailRetur::where('id_produk', $this->id_produk)->exists();
-    }   
+    }
+    public function detailTransaksiMasuk()
+    {
+        return $this->hasMany(DetailTransaksiMasuk::class, 'id_produk', 'id_produk');
+    }
+
+    public function detailTransaksiKeluar()
+    {
+        return $this->hasMany(DetailTransaksiKeluar::class, 'id_produk', 'id_produk');
+    }
+
+    public function detailRetur()
+    {
+        return $this->hasMany(DetailRetur::class, 'id_produk', 'id_produk');
+    }     
 }

@@ -11,20 +11,38 @@ use Illuminate\Support\Facades\DB;
 
 class KategoriController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $kategori = Kategori::withCount('produk')
-            ->orderBy('id_kategori', 'asc')
+        $query = Kategori::orderBy('id_kategori', 'asc');
+
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('id_kategori', 'like', '%' . $request->search . '%')
+                  ->orWhere('nama_kategori', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        $kategori = $query
+            ->withCount(['produk' => function ($q) {
+                $q->whereHas('detailTransaksiMasuk')
+                  ->orWhereHas('detailTransaksiKeluar')
+                  ->orWhereHas('detailRetur');
+            }])
             ->paginate(10)
             ->withQueryString();
 
-        $kategori->getCollection()->transform(function ($item) {
-            $item->status_aktif = $item->isAktif();
-            return $item; // <-- TAMBAH INI
-        });
+        // Set status_aktif di luar chain
+        $kategori->getCollection()->each(function ($k) {
+            $k->status_aktif = $k->produk_count > 0;
+        });   
 
-        return view('dashboard.superadmin.kategori', compact('kategori'));
-    }      
+        $view = auth()->user()->role === 'admin'
+            ? 'dashboard.admin.kategori'
+            : 'dashboard.superadmin.kategori';
+
+        return view($view, compact('kategori'));
+    }    
+
 
     public function store(Request $request)
     {
@@ -65,12 +83,12 @@ class KategoriController extends Controller
 
             // TAMBAHKAN AUDIT LOGGER
             AuditLogger::catat(
-                'ubah_kategori',
+                'edit_kategori',  // ← ubah dari 'ubah_kategori'
                 'kategori',
                 $kategori->id_kategori,
                 $kategori->nama_kategori,
                 "Mengubah kategori dari '{$namaLama}' menjadi '{$kategori->nama_kategori}'"
-            );
+            );   
         });
 
         return redirect()->back()->with('success', 'Kategori berhasil diperbarui');

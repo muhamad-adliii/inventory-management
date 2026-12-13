@@ -10,17 +10,24 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class SupplierController extends Controller
-{
-    public function index()
+{  
+    public function index(Request $request)
     {
-        $supplier = Supplier::withCount('produk')
-            ->orderBy('id_supplier', 'asc')
-            ->paginate(10)
-            ->withQueryString();
+        $query = Supplier::withCount('produk')
+            ->orderBy('id_supplier', 'asc');
 
-        $supplier->getCollection()->transform(function ($item) {
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('id_supplier', 'like', '%' . $request->search . '%')
+                  ->orWhere('nama_supplier', 'like', '%' . $request->search . '%')
+                  ->orWhere('alamat', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        $supplier = $query->paginate(10)->withQueryString();
+
+        $supplier->getCollection()->each(function ($item) {
             $item->status_aktif = $item->isAktif();
-            return $item;
         });
 
         return view('dashboard.superadmin.supplier', compact('supplier'));
@@ -54,10 +61,24 @@ class SupplierController extends Controller
         return redirect()->back()->with('success', 'Supplier berhasil ditambahkan');
     }
 
+    // public function update(Request $request, string $id)
+    // {
+    //     $supplier = Supplier::findOrFail($id);
+
+    //     $validated = $request->validate([
+    //         'nama_supplier' => 'required|string|max:100',
+    //         'alamat' => 'nullable|string|max:255',
+    //         'no_hp' => 'nullable|string|max:20',
+    //         'email' => 'nullable|email|max:100',
+    //     ]);
+
+    //     $supplier->update($validated);
+
+    //     return redirect()->back()->with('success', 'Supplier berhasil diperbarui');
+    // }
     public function update(Request $request, string $id)
     {
         $supplier = Supplier::findOrFail($id);
-
         $validated = $request->validate([
             'nama_supplier' => 'required|string|max:100',
             'alamat' => 'nullable|string|max:255',
@@ -65,10 +86,23 @@ class SupplierController extends Controller
             'email' => 'nullable|email|max:100',
         ]);
 
+        $namaLama = $supplier->nama_supplier;
         $supplier->update($validated);
 
+        $pesan = ($namaLama !== $supplier->nama_supplier)
+            ? "Mengubah supplier dari '{$namaLama}' menjadi '{$supplier->nama_supplier}'"
+            : "Memperbarui data supplier {$supplier->nama_supplier}";
+
+        AuditLogger::catat(
+            'edit_supplier',
+            'supplier',
+            $supplier->id_supplier,
+            $supplier->nama_supplier,
+            $pesan
+        );
+
         return redirect()->back()->with('success', 'Supplier berhasil diperbarui');
-    }
+    }   
 
     public function destroy(string $id)
     {

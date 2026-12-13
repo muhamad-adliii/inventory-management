@@ -17,12 +17,17 @@ class Supplier extends Model
     {
         return $this->hasMany(Produk::class, 'id_supplier', 'id_supplier');
     }
+    // app/Models/Supplier.php
+
     public function isAktif(): bool
     {
-        // Masih punya produk
         if ($this->produk()->exists()) return true;
 
-        // Ada di transaksi masuk (retur juga lewat sini)
-        return \App\Models\TransaksiMasuk::where('id_supplier', $this->id_supplier)->exists();
+        $idSupplier = $this->id_supplier;
+
+        return \App\Models\TransaksiMasuk::where('id_supplier', $idSupplier)->exists()
+            || \App\Models\DetailRetur::whereHas('produk', function ($q) use ($idSupplier) {
+                $q->where('id_supplier', $idSupplier);
+            })->exists();
     }   
 }

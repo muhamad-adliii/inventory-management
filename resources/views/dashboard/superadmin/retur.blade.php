@@ -86,7 +86,7 @@
                         <div class="flex justify-end mt-6">
                             <button type="submit"
                                 class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md cursor-pointer">
-                                Ajukan Retur
+                                Proses Retur
                             </button>
                         </div>
                     </div>

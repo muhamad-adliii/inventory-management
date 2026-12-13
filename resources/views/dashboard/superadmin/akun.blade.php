@@ -98,12 +98,12 @@
             <form method="GET" action="{{ route('akun.index') }}"
                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_2.2fr_1.2fr_1.4fr_5rem] gap-3 lg:gap-4 px-0 lg:px-2">
                 <div class="flex flex-col gap-1">
-                    <label for="filter-name" class="text-xs font-medium text-gray-500 capitalize">nama</label>
+                    <label for="filter-name" class="text-xs font-medium text-gray-500 capitalize">Cari Nama</label>
                     <input type="text" name="name" id="filter-name" value="{{ request('name') }}"
                         class="w-full px-3 py-3 text-xs bg-white rounded-xl outline-none shadow-sm border border-gray-300 focus:border-[#345a94]">
                 </div>
                 <div class="flex flex-col gap-1">
-                    <label for="filter-username" class="text-xs font-medium text-gray-500 capitalize">username</label>
+                    <label for="filter-username" class="text-xs font-medium text-gray-500 capitalize">Cari Username</label>
                     <input type="text" name="username" id="filter-username" value="{{ request('username') }}"
                         class="w-full px-3 py-3 text-xs bg-white rounded-xl outline-none shadow-sm border border-gray-300 focus:border-[#345a94]">
                 </div>

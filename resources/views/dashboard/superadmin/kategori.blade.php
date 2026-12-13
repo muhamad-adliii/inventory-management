@@ -19,7 +19,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6a1.125 1.125 0 0 1-1.125-1.125v-3.75ZM14.25 8.625c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v8.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-8.25ZM3.75 16.125c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-2.25Z" />
                     </svg>
-                    <span class="text-gray-500">total: <span class="text-black">{{ $kategori->count() }}</span></span>
+                    <!-- <span class="text-gray-500">total: <span class="text-black">{{ $kategori->count() }}</span></span> -->
+                    <span class="text-gray-500">total: <span class="text-black">{{ $kategori->total() }}</span></span>   
                 </div>
             </div>
             <!-- button button -->
@@ -45,8 +46,18 @@
                             </div>
                             <div class="flex">
                                 <div class="relative">
-                                    <input type="text" id="searchKategori" placeholder="Search..."
-                                        class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
+                                    <!-- <input type="text" id="searchKategori" placeholder="Search..."
+                                        class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64"> -->
+                                    <form method="GET" action="" class="relative">
+                                        <input type="text" name="search" value="{{ request('search') }}"
+                                            placeholder="Search..."
+                                            class="border border-gray-300 rounded-md pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 w-full md:w-64">
+                                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                            </svg>
+                                        </div>
+                                    </form>   
                                     <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                             stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">

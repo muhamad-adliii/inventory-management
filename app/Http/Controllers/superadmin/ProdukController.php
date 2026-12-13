@@ -14,18 +14,40 @@ use Illuminate\Support\Facades\Storage;
 
 class ProdukController extends Controller
 {
+    // public function index()
+    // {
+    //     $produk = Produk::with(['kategori', 'supplier'])->orderBy('id_produk', 'asc')->get();
+    //     $kategori = Kategori::all();
+    //     $supplier = Supplier::all();
+
+    //     $view = auth()->user()->role === 'admin'
+    //         ? 'dashboard.admin.produk'
+    //         : 'dashboard.superadmin.produk';
+
+    //     return view($view, compact('produk', 'kategori', 'supplier'));
+    // }
     public function index()
     {
-        $produk = Produk::with(['kategori', 'supplier'])->orderBy('id_produk', 'asc')->get();
+        $produk = Produk::with(['kategori', 'supplier'])
+            ->withCount([
+                'detailTransaksiMasuk',
+                'detailTransaksiKeluar',
+                'detailRetur',
+            ])
+            ->orderBy('id_produk', 'asc')
+            ->get()
+            ->map(function ($p) {
+                $p->status_aktif = ($p->detail_transaksi_masuk_count
+                    + $p->detail_transaksi_keluar_count
+                    + $p->detail_retur_count) > 0;
+                return $p;
+            });
+
         $kategori = Kategori::all();
         $supplier = Supplier::all();
-
-        $view = auth()->user()->role === 'admin'
-            ? 'dashboard.admin.produk'
-            : 'dashboard.superadmin.produk';
-
+        $view = auth()->user()->role === 'admin' ? 'dashboard.admin.produk' : 'dashboard.superadmin.produk';
         return view($view, compact('produk', 'kategori', 'supplier'));
-    }
+    }   
 
     public function store(Request $request)
     {

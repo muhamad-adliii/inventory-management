@@ -1,4 +1,4 @@
-@extends('layouts.app-superadmin')
+@extends('layouts.app-admin')
 
 @section('content')
     <style>
@@ -15,6 +15,15 @@
         @if (session('error'))
             <div class="mt-4 p-3 rounded-lg bg-red-100 text-red-700 text-sm">{{ session('error') }}</div>
         @endif
+        @if ($errors->any())
+        <div class="mt-4 p-3 rounded-lg bg-red-100 text-red-700 text-sm">
+            <ul class="list-disc list-inside">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+        @endif   
 
         <div class="flex gap-6 items-center overflow-x-auto mt-8">
             <button type="button" data-tab="formSection" class="tab-btn pb-2 border-b-2 border-black cursor-pointer">

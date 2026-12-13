@@ -27,11 +27,20 @@
                     <select id="aksi" name="aksi"
                         class="border border-gray-300 rounded-md px-3 py-2 text-sm w-full md:w-48">
                         <option value="">Semua aksi</option>
-                        @foreach (['login', 'logout', 'tambah_produk', 'hapus_produk', 'tambah_akun', 'hapus_akun', 'transaksi_masuk', 'transaksi_keluar', 'retur'] as $a)
+                        @foreach (['login', 'logout',
+                            'tambah_produk', 'edit_produk', 'hapus_produk',
+                            'tambah_kategori', 'edit_kategori', 'hapus_kategori',
+                            'tambah_supplier', 'edit_supplier', 'hapus_supplier',
+                            'tambah_customer', 'edit_customer', 'hapus_customer',
+                            'tambah_akun', 'edit_akun', 'hapus_akun',
+                            'transaksi_masuk', 'edit_transaksi_masuk', 'hapus_transaksi_masuk',
+                            'transaksi_keluar', 'edit_transaksi_keluar', 'hapus_transaksi_keluar',
+                            'retur'
+                        ] as $a)
                             <option value="{{ $a }}" @selected(request('aksi') === $a)>
                                 {{ ucwords(str_replace('_', ' ', $a)) }}
                             </option>
-                        @endforeach
+                        @endforeach   
                     </select>
                 </div>
                 <div class="flex flex-col gap-2">

@@ -51,8 +51,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [DashboardControllers::class, 'index'])->name('dashboard');
     Route::resource('/customer', CustomerController::class)->except(['show']);
     Route::view('/kategori', 'dashboard.admin.kategori')->name('kategori');
-    Route::view('/retur', 'dashboard.admin.retur')->name('retur');
-    Route::get('/barang_masuk', [BarangMasukController::class, 'index'])->name('admin.barang_masuk');
+    Route::get('/retur', [ReturController::class, 'index'])->name('retur');
+    Route::get('/barang_masuk', [BarangMasukController::class, 'index'])->name('barang_masuk');
     // Route::get('/barang-masuk/{id}/detail', [BarangMasukController::class, 'getDetail'])->name('barang_masuk.detail');
     Route::get('/produk', [ProdukController::class, 'index'])->name('produk');
     Route::get('/laporan', [LaporanController::class, 'index'])->name('admin.laporan');

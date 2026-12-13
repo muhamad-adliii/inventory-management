@@ -369,6 +369,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 document.getElementById("detailSupplier").textContent =
                     ": " + supplierName;
+                document.getElementById('detailInvoice').textContent = ': ' + (data.no_invoice || '-');   
                 document.getElementById("detailPetugas").textContent =
                     ": " + petugasName;
 
